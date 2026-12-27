@@ -1,0 +1,99 @@
+"""Speak lesson texts: English with an English voice, Japanese with a Japanese voice.
+
+usage: speak.py jobs.json
+  jobs.json  [{"out": "voice.wav", "parts": [{"text": "強い", "kana": "つよい"}, {"text": "means strong."}]}]
+             a part with "kana" is Japanese
+Writes each WAV (24 kHz mono) and, next to it, voice.wav.json:
+  {"parts": [...], "starts": [seconds each part begins], "length": seconds}
+"""
+import json
+import os
+import sys
+
+import jaconv
+import numpy as np
+import pyopenjtalk
+import soundfile
+from kokoro import KModel, KPipeline
+from misaki.cutlet import HEPBURN, Cutlet
+
+RATE = 24000
+ENGLISH, JAPANESE = "af_heart", "jf_tebukuro"
+
+
+def sounds(text):
+    """How text is read, without the differences that only spelling makes: れい/れえ, いう/ゆう, soft vowels."""
+    out = pyopenjtalk.g2p(text, kana=False).lower()
+    return out.replace("e i", "e e").replace("o u", "o o").replace("y u u", "i u")
+
+
+def readable(part):
+    """The kanji give the best accent; fall back to kana when they would be read wrongly."""
+    if sounds(part["text"]) == sounds(part["kana"].replace(" ", "")):
+        return part["text"]
+    print(f"kana used for {part['text']} ({part['kana']})", file=sys.stderr)
+    return part["kana"].replace(" ", "")
+
+
+def sound_table():
+    """misaki's kana table for Kokoro 1.0. Its own constructor needs a 500 MB dictionary, so skip that.
+
+    misaki's other reader writes sounds for a newer model: Kokoro 1.0 drops every "g" and "ryo" from it.
+    """
+    table = Cutlet.__new__(Cutlet)
+    table.table, table.exceptions = dict(HEPBURN), {}
+    return table
+
+
+def phonemes(table, known, text):
+    words = []
+    for w in pyopenjtalk.run_frontend(text):
+        kana = "".join(c for c in jaconv.kata2hira(w["pron"]) if "ぁ" <= c <= "ゖ" or c == "ー")
+        if kana.startswith("ー") and words:
+            words[-1] += "ː"
+            kana = kana[1:]
+        words.append("".join(
+            table._get_single_mapping(kana[i - 1] if i else None, k, kana[i + 1] if i + 1 < len(kana) else None)
+            for i, k in enumerate(kana)))
+    out = " ".join(w for w in words if w) + "."
+    if not set(out) <= set(known):
+        raise ValueError(f"{text}: Kokoro does not know {set(out) - set(known)}")
+    return out
+
+
+def trim(audio):
+    loud = np.flatnonzero(np.abs(audio) > 0.003)
+    return audio[max(0, loud[0] - 1200): loud[-1] + 1800] if len(loud) else audio
+
+
+def main(jobs_path):
+    with open(jobs_path, encoding="utf-8") as f:
+        jobs = json.load(f)
+    model = KModel(repo_id="hexgrad/Kokoro-82M").to("cuda").eval()
+    english = KPipeline("a", repo_id="hexgrad/Kokoro-82M", model=model)
+    japanese = sound_table()
+    japanese_voice = english.load_voice(JAPANESE)
+    for job in jobs:
+        audio, starts, length = [], [], 0
+        for p in job["parts"]:
+            if "kana" in p:
+                spoken = [KPipeline.infer(model, phonemes(japanese, model.vocab, readable(p)), japanese_voice, 0.9)]
+            else:
+                spoken = english(p["text"], voice=ENGLISH, speed=1.0)
+            sound = trim(np.concatenate([r.audio.numpy() for r in spoken]))
+            sound = sound * (0.12 / max(1e-4, np.sqrt(np.mean(sound**2))))  # both voices equally loud
+            starts.append(length / RATE)
+            pause = np.zeros(int(RATE * p.get("pause", 0.12)), np.float32)
+            audio += [sound, pause]
+            length += len(sound) + len(pause)
+        soundfile.write(job["out"] + ".tmp", np.clip(np.concatenate(audio), -1, 1), RATE, format="WAV", subtype="PCM_16")
+        os.replace(job["out"] + ".tmp", job["out"])
+        with open(job["out"] + ".json.tmp", "w", encoding="utf-8") as f:
+            json.dump({"parts": job["parts"], "starts": starts, "length": length / RATE}, f, ensure_ascii=False)
+        os.replace(job["out"] + ".json.tmp", job["out"] + ".json")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    main(sys.argv[1])
