@@ -9,7 +9,7 @@ I review each clip, and the approved ones are exported ready to upload to Facebo
 ## Set up
 
     mkdir -p data/dict
-    curl -fL -o data/dict/JMdict_e.gz http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz
+    curl -fL -o data/dict/JMdict_e_examp.gz http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz
     for n in 5 4; do curl -fL -o data/dict/n$n.csv https://raw.githubusercontent.com/elzup/jlpt-word-list/master/src/n$n.csv; done
     (cd workers && uv sync)
     ollama pull qwen3.5:4b
@@ -19,9 +19,17 @@ FFmpeg must be on the PATH. A static build in `bin/` works: `export PATH=$PWD/bi
 
 ## Use
 
-    bin/harness ingest <season-folder> --series tempal
-    bin/harness run --series tempal --clips 50
+    bin/harness ingest <season-folder> --series <name>
+    bin/harness run --series <name> --clips 50
 
-Clips go to `export/<series>/`. Hand-made choices go in `series/<series>.json`. What the voice says about each word is in `lessons/notes.json`.
+It works with any anime. Each episode needs:
+
+- a video file (mkv, mp4, webm, avi, mov, ts) with an episode number in its name, one season per folder
+- a Japanese audio track (an English dub next to it is ignored)
+- English text subtitles, inside the video or as an .srt, .ass or .vtt file next to it
+
+Clips go to `export/<name>/`. What the voice says about each word is in `lessons/notes.json`; other words get an example sentence from the dictionary.
+
+`series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in. See `series/tempal.json`.
 
 The full spec is in [CLAUDE.md](CLAUDE.md). `legacy/` holds the old Svelte movie app that used to live in this repo.

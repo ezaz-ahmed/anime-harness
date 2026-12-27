@@ -32,9 +32,12 @@ def main(audio_path, cues_path, out_path):
 
     # One clip per cue: letting WhisperX pick its own chunks merges speakers and the times drift.
     clips = [{"start": max(0, c["start"] - 0.1), "end": min(len(audio) / 16000, c["end"] + 0.2)} for c in cues]
+    # faster-whisper crashes when overlapping cues add up to more than the audio, so add silence at the end.
+    missing = sum(c["end"] - c["start"] for c in clips) - len(audio) / 16000
+    heard = np.pad(audio, (0, max(0, int((missing + 1) * 16000))))
     model = WhisperModel("large-v3-turbo", device="cuda", compute_type="int8")
     segments, _ = BatchedInferencePipeline(model).transcribe(
-        audio, language="ja", clip_timestamps=clips, batch_size=4, without_timestamps=True)
+        heard, language="ja", clip_timestamps=clips, batch_size=4, without_timestamps=True)
     lines = [{**c, "ja": "", "confidence": None, "chars": []} for c in cues]
     for s in segments:
         i = min(range(len(clips)), key=lambda i: abs(clips[i]["start"] - s.start) + abs(clips[i]["end"] - s.end))

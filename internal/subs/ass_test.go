@@ -19,3 +19,17 @@ Dialogue: 0,0:00:04.79,0:00:10.57,Default,Narr,0,0,0,,Hi.
 		t.Fatalf("got %+v", cues)
 	}
 }
+
+func TestParseConvertedSRT(t *testing.T) {
+	in := `Dialogue: 0,0:00:01.00,0:00:02.00,Subtitle,,0,0,0,,[door opens]
+Dialogue: 0,0:00:03.00,0:00:04.00,Subtitle,,0,0,0,,(TARO) Run!
+Dialogue: 0,0:00:05.00,0:00:06.00,Subtitle,,0,0,0,,♪ la la ♪
+Dialogue: 0,0:00:05.00,0:00:06.00,ED - English,,0,0,0,,A song
+Dialogue: 0,0:00:05.00,0:00:06.00,Episode Title,,0,0,0,,The Start
+Dialogue: 0,0:00:07.00,0:00:08.00,Fred,,0,0,0,,Rank up (S).
+`
+	cues, err := ParseASS(strings.NewReader(in), "ep01")
+	if err != nil || len(cues) != 2 || cues[0].En != "Run!" || cues[1].En != "Rank up (S)." {
+		t.Fatalf("got %+v %v", cues, err)
+	}
+}

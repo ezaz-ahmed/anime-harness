@@ -18,6 +18,7 @@ type Caption struct {
 // Clip is everything needed to draw one one-line clip. Times are episode times.
 type Clip struct {
 	Video              string
+	Audio              int     // position of the Japanese track among the audio tracks
 	Start, End         float64 // the scene, it opens on the taught line
 	LineStart, LineEnd float64 // the taught line, played again slowly
 	Captions           []Caption
@@ -154,23 +155,24 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 	}
 	// Every video part is padded with its last frame, then cut to the exact length, so sound and picture stay together.
 	part := func(length float64) string {
-		return fmt.Sprintf("fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=%.3f,trim=0:%.3f,setpts=PTS-STARTPTS", length, length)
+		return fmt.Sprintf("fps=30,scale=trunc(iw*sar/2)*2:ih,setsar=1,tpad=stop_mode=clone:stop_duration=%.3f,trim=0:%.3f,setpts=PTS-STARTPTS", length, length)
 	}
 	graph := []string{
-		"[0:v]" + part(c.sceneLen()) + "[v1]", "[0:a]" + fades(c.sceneLen()) + "[a1]",
+		"[0:v]" + part(c.sceneLen()) + "[v1]", fmt.Sprintf("[0:a:%d]", c.Audio) + fades(c.sceneLen()) + "[a1]",
 		"[2:v]split[f1][f2]",
 		"[f1]" + part(c.CardTime) + "[v2]",
-		fmt.Sprintf("[3:a]volume=%.2f,%s,afade=t=out:st=%.2f:d=1[under]", underVoice, fades(c.CardTime), c.CardTime-1),
+		fmt.Sprintf("[3:a:%d]volume=%.2f,%s,afade=t=out:st=%.2f:d=1[under]", c.Audio, underVoice, fades(c.CardTime), c.CardTime-1),
 		"[4:a]" + fades(c.CardTime) + "[voice]",
 		"[under][voice]amix=inputs=2:normalize=0[a2]",
 		fmt.Sprintf("[1:v]setpts=(PTS-STARTPTS)/%.2f,%s[v3]", SlowSpeed, part(c.slowLen())),
-		fmt.Sprintf("[1:a]atempo=%.2f,%s[a3]", SlowSpeed, fades(c.slowLen())),
+		fmt.Sprintf("[1:a:%d]atempo=%.2f,%s[a3]", c.Audio, SlowSpeed, fades(c.slowLen())),
 		"[f2]" + part(c.QuestionTime) + "[v4]", "[5:a]" + fades(c.QuestionTime) + "[a4]",
 		"[v1][a1][v2][a2][v3][a3][v4][a4]concat=n=4:v=1:a=1[v][a]",
 		"[v]split[bg][fg]",
-		"[bg]scale=-2:480,crop=270:480,gblur=sigma=9,eq=brightness=-0.12,scale=1080:1920,setsar=1[blur]",
-		fmt.Sprintf("[fg]scale=1080:%d:flags=lanczos,setsar=1[frame]", frameEnd-frameTop),
-		fmt.Sprintf("[blur][frame]overlay=0:%d,ass=filename=%s:fontsdir=%s,format=yuv420p[vout]", frameTop, assPath, fontsDir),
+		"[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=9,eq=brightness=-0.12,scale=1080:1920,setsar=1[blur]",
+		// 4:3 and cinema pictures keep their shape
+		fmt.Sprintf("[fg]scale=1080:%d:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1[frame]", frameEnd-frameTop),
+		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2,ass=filename=%s:fontsdir=%s,format=yuv420p[vout]", (frameTop+frameEnd)/2, assPath, fontsDir),
 		"[a]acompressor=threshold=-24dB:ratio=3:attack=10:release=200,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]",
 	}
 	return append(args, "-filter_complex", strings.Join(graph, ";"),

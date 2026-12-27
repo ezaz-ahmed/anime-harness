@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 
 	"github.com/ezaz-ahmed/anime-harness/internal/pipeline"
 )
@@ -15,6 +16,9 @@ import (
 const usage = `usage (from the project folder):
   harness ingest <season-folder> --series <name> [--force]
   harness run --series <name> [--clips 50] [--force]`
+
+// The name becomes a folder and part of an FFmpeg filter.
+var plainName = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
 func main() {
 	// Ctrl-C cancels the context, which stops any running FFmpeg or Python.
@@ -42,8 +46,8 @@ func run(ctx context.Context, args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *series == "" || *series != filepath.Base(*series) {
-		return fmt.Errorf("--series must be a plain name\n%s", usage)
+	if !plainName.MatchString(*series) {
+		return fmt.Errorf("--series must be a short name of letters, digits, - and _\n%s", usage)
 	}
 	dir := filepath.Join("data", *series)
 	switch cmd {

@@ -20,9 +20,12 @@ type Cue struct {
 }
 
 var (
-	tag       = regexp.MustCompile(`\{[^}]*\}`)
-	signStyle = regexp.MustCompile(`(?i)sign|screen|title|song|lyric`)
-	placed    = regexp.MustCompile(`\\(pos|move|p[1-9])`)
+	tag = regexp.MustCompile(`\{[^}]*\}`)
+	// "Subtitle" is a dialogue style, so "title" must not follow a "b".
+	signStyle = regexp.MustCompile(`(?i)sign|screen|(^|[^b])title|song|lyric|karaoke|(^|[^a-z])(op|ed|opening|ending)([^a-z]|$)`)
+	placed    = regexp.MustCompile(`\\(pos|move|p[1-9]|k[fo]?\d)`)
+	// "[door opens]" and "(TARO)" at the start of a line, from subtitles for the deaf.
+	sound = regexp.MustCompile(`^[-\s]*(\[[^\]]*\]|\([^)]*\))\s*:?`)
 )
 
 // ParseASS returns the dialogue of an ASS file sorted by time, without on-screen signs.
@@ -55,7 +58,8 @@ func ParseASS(r io.Reader, prefix string) ([]Cue, error) {
 		text := tag.ReplaceAllString(f[9], "")
 		text = strings.NewReplacer(`\N`, " ", `\n`, " ", `\h`, " ").Replace(text)
 		text = strings.Join(strings.Fields(text), " ")
-		if text == "" || end <= start {
+		text = strings.TrimSpace(sound.ReplaceAllString(text, ""))
+		if text == "" || strings.ContainsAny(text, "♪♫") || end <= start {
 			continue
 		}
 		cues = append(cues, Cue{Start: start, End: end, En: text})

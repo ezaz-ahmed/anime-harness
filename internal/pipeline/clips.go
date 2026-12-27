@@ -60,6 +60,7 @@ type Note struct {
 	Example        string `json:"example,omitempty"`
 	ExampleKana    string `json:"exampleKana,omitempty"` // with spaces between words
 	ExampleEnglish string `json:"exampleEnglish,omitempty"`
+	ExampleSource  string `json:"exampleSource,omitempty"`
 }
 
 const (
@@ -69,7 +70,7 @@ const (
 
 // LoadTools reads the dictionary files from dir.
 func LoadTools(dir string) (t Tools, err error) {
-	if t.Dict, err = ja.LoadDict(filepath.Join(dir, "JMdict_e.gz")); err != nil {
+	if t.Dict, err = ja.LoadDict(filepath.Join(dir, "JMdict_e_examp.gz")); err != nil {
 		return t, err
 	}
 	if t.Levels, err = ja.LoadLevels(dir); err != nil {
@@ -82,6 +83,7 @@ func LoadTools(dir string) (t Tools, err error) {
 type episode struct {
 	name  string
 	video string
+	audio int
 	lines []Line
 }
 
@@ -155,6 +157,7 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	if err != nil {
 		return err
 	}
+	series.Skip = append(series.Skip, songs(episodes)...)
 	var all []choice
 	for _, ep := range episodes {
 		found, err := judgeEpisode(ctx, tools, ep, series, filepath.Join(dir, ep.name, "candidates.json"), force)
@@ -163,7 +166,12 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 		}
 		fmt.Printf("%s: %d usable word choices\n", ep.name, len(found))
 		for _, c := range found {
-			c.note = notes[c.Head]
+			var ok bool
+			if c.note, ok = notes[c.Head]; !ok {
+				if c.note, ok = tools.exampleFor(c.Sense, c.Head, c.Reading); !ok && !c.forced {
+					continue // the voice would have nothing to explain
+				}
+			}
 			all = append(all, c)
 		}
 	}
@@ -186,6 +194,32 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	return renderAll(ctx, jobs, exportDir, force)
 }
 
+// songs lists the lines that return in three or more episodes: opening, ending and "previously on".
+func songs(episodes []*episode) []string {
+	key := func(l Line) string { return strings.ToLower(l.En) }
+	seen := map[string]map[*episode]bool{}
+	for _, ep := range episodes {
+		for _, l := range ep.lines {
+			if len(strings.Fields(l.En)) < 4 {
+				continue // "Thank you very much!" can come back, songs have longer lines too
+			}
+			if seen[key(l)] == nil {
+				seen[key(l)] = map[*episode]bool{}
+			}
+			seen[key(l)][ep] = true
+		}
+	}
+	var out []string
+	for _, ep := range episodes {
+		for _, l := range ep.lines {
+			if len(seen[key(l)]) >= 3 {
+				out = append(out, l.ID)
+			}
+		}
+	}
+	return out
+}
+
 func loadEpisodes(dir string, fix [][2]string) ([]*episode, error) {
 	paths, err := filepath.Glob(filepath.Join(dir, "ep*", "lines.json"))
 	if err != nil {
@@ -199,7 +233,7 @@ func loadEpisodes(dir string, fix [][2]string) ([]*episode, error) {
 			fmt.Printf("%s skipped: %v\n", ep.name, err)
 			continue
 		}
-		ep.video = meta.Video
+		ep.video, ep.audio = meta.Video, meta.Audio
 		for i := range ep.lines {
 			ep.lines[i].Ja = tight(ep.lines[i].Ja)
 			for _, f := range fix {
@@ -318,7 +352,7 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	}
 
 	start, end := scene(c.ep.lines, c.Index)
-	clip := render.Clip{Video: c.ep.video, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
+	clip := render.Clip{Video: c.ep.video, Audio: c.ep.audio, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
 		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English, Question: les.Question,
 		Head: les.Head, Sound: les.Romaji, Meaning: les.Meaning, Use: les.Use}
 	if les.Example != "" {
@@ -381,7 +415,7 @@ func renderAll(ctx context.Context, jobs []job, exportDir string, force bool) er
 	w.Write([]string{"clip", "episode", "time", "word", "romaji", "meaning", "japanese", "english", "format", "whisper_confidence", "status"})
 	for i, j := range jobs {
 		at := time.Duration(j.clip.LineStart) * time.Second
-		w.Write([]string{filepath.Base(j.folder), j.lesson.LineID[:4], at.String(), j.lesson.Head, j.lesson.Romaji, j.lesson.Meaning,
+		w.Write([]string{filepath.Base(j.folder), strings.Split(j.lesson.LineID, "-")[0], at.String(), j.lesson.Head, j.lesson.Romaji, j.lesson.Meaning,
 			j.lesson.Japanese, j.lesson.English, "one-line", strconv.FormatFloat(j.lesson.Confidence, 'f', 2, 64), status[i]})
 	}
 	w.Flush()
@@ -431,6 +465,10 @@ func (l Lesson) post() string {
 	if l.Head != l.Kana {
 		word += "・" + l.Kana
 	}
+	credit := ""
+	if l.ExampleSource != "" {
+		credit = "\nExample sentence: " + l.ExampleSource
+	}
 	return fmt.Sprintf(`%s (%s) = %s | Learn Japanese with Anime
 
 %s
@@ -441,8 +479,8 @@ JLPT %s
 %s
 %s
 
-Dictionary data: JMdict, © Electronic Dictionary Research and Development Group (edrdg.org), CC BY-SA 4.0
+Dictionary data: JMdict, © Electronic Dictionary Research and Development Group (edrdg.org), CC BY-SA 4.0%s
 
 #learnjapanese #japanese #anime #jlpt #jlpt%s #nihongo
-`, word, l.Romaji, l.Meaning, l.Japanese, l.English, word, l.Romaji, l.Meaning, l.Level, l.exampleText(), l.Question, strings.ToLower(l.Level))
+`, word, l.Romaji, l.Meaning, l.Japanese, l.English, word, l.Romaji, l.Meaning, l.Level, l.exampleText(), l.Question, credit, strings.ToLower(l.Level))
 }

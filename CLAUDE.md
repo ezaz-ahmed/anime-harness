@@ -26,7 +26,7 @@ Code runs the pipeline. The LLM only makes creative choices. Dictionary facts co
 | Question | "Can you use "tsuyoi" in a sentence?" | Voice |
 
 The voice is a local TTS model (Kokoro): an English voice, and a Japanese voice for Japanese words.
-What the voice says about a word comes from `lessons/notes.json`, written by hand. Meanings still come from JMdict.
+What the voice says about a word comes from `lessons/notes.json`, written by hand. A word without a note gets an example sentence from the dictionary (Tatoeba, included in JMdict). Meanings still come from JMdict.
 
 **`word-supercut`** (about 30%): one common word in 3 to 5 scenes from different episodes, then the word card.
 

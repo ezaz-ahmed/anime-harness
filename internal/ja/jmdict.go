@@ -36,12 +36,32 @@ type Sense struct {
 	Pos   []string `xml:"pos"`
 	Misc  []string `xml:"misc"`
 	Gloss []string `xml:"gloss"`
+	// Examples come from Tatoeba, translated by people.
+	Examples []Example `xml:"example"`
+}
+
+// Example is a sentence that uses the word with this meaning.
+type Example struct {
+	Sentences []struct {
+		Lang string `xml:"lang,attr"`
+		Text string `xml:",chardata"`
+	} `xml:"ex_sent"`
+}
+
+// In returns the sentence in a language: "jpn" or "eng".
+func (e Example) In(lang string) string {
+	for _, s := range e.Sentences {
+		if s.Lang == lang {
+			return s.Text
+		}
+	}
+	return ""
 }
 
 // Dict finds entries by any spelling.
 type Dict map[string][]*Entry
 
-// LoadDict reads JMdict_e.gz.
+// LoadDict reads JMdict_e_examp.gz.
 func LoadDict(path string) (Dict, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -97,6 +117,24 @@ func (d Dict) Find(word, reading string) []*Entry {
 		}
 	}
 	return out
+}
+
+// OnlyReading returns the hiragana of a spelling that has a single common reading, else "".
+func (d Dict) OnlyReading(word string) string {
+	only := ""
+	for _, e := range d[word] {
+		for _, r := range e.Kana {
+			if len(r.Pri) == 0 || len(r.Restrict) > 0 && !slices.Contains(r.Restrict, word) {
+				continue
+			}
+			h := Hiragana(r.Text)
+			if only != "" && only != h {
+				return ""
+			}
+			only = h
+		}
+	}
+	return only
 }
 
 // Meanings returns the senses a beginner could meet for this spelling and reading,

@@ -17,7 +17,7 @@ func TestRomaji(t *testing.T) {
 }
 
 func TestDictAndSplit(t *testing.T) {
-	d, err := LoadDict("../../data/dict/JMdict_e.gz")
+	d, err := LoadDict("../../data/dict/JMdict_e_examp.gz")
 	if err != nil {
 		t.Skip("JMdict not downloaded:", err)
 	}

@@ -73,7 +73,7 @@ func (l Lesson) exampleText() string {
 	if l.Example == "" {
 		return ""
 	}
-	return fmt.Sprintf("\n%s\n%s\n%s\n", l.Use, l.Example, l.ExampleEnglish)
+	return "\n" + strings.TrimSpace(l.Use+"\n"+l.Example+"\n"+l.ExampleEnglish) + "\n"
 }
 
 func spacedRomaji(kana string) (string, error) {
@@ -140,6 +140,9 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		c.CardTime, c.QuestionTime = card.Length+0.5, question.Length+0.8
 		if len(card.Starts) > 2 {
 			c.ExampleAt = card.Starts[2]
+		}
+		if short := 15.1 - c.Length(); short > 0 {
+			c.QuestionTime += min(short, 3) // a little more time to think of an answer
 		}
 	}
 	return nil
