@@ -1,0 +1,301 @@
+{
+ "きっと": {
+  "say": "surely",
+  "use": "Use it when you're almost sure about something.",
+  "example": "きっと勝てる",
+  "exampleKana": "きっと かてる",
+  "exampleEnglish": "I'm sure you can win."
+ },
+ "手伝う": {
+  "use": "Use it when you help someone do a task.",
+  "example": "母を手伝う",
+  "exampleKana": "はは を てつだう",
+  "exampleEnglish": "to help my mom"
+ },
+ "お礼": {
+  "use": "Use it for the thanks you give someone who was kind to you.",
+  "example": "お礼を言う",
+  "exampleKana": "おれい を いう",
+  "exampleEnglish": "to say thank you"
+ },
+ "作る": {
+  "use": "Use it for making anything, from food to plans.",
+  "example": "料理を作る",
+  "exampleKana": "りょうり を つくる",
+  "exampleEnglish": "to cook a meal"
+ },
+ "新しい": {
+  "use": "Use it for anything new, like clothes, friends, or ideas.",
+  "example": "新しい靴",
+  "exampleKana": "あたらしい くつ",
+  "exampleEnglish": "new shoes"
+ },
+ "ちょっと": {
+  "use": "Use it for a small amount, or to make a request sound softer.",
+  "example": "ちょっと待って",
+  "exampleKana": "ちょっと まって",
+  "exampleEnglish": "wait a moment"
+ },
+ "口": {
+  "use": "Use it for your mouth, and also for the way someone talks.",
+  "example": "口を開けて",
+  "exampleKana": "くち を あけて",
+  "exampleEnglish": "open your mouth"
+ },
+ "強い": {
+  "use": "Use it for strong people, strong power, or strong feelings.",
+  "example": "強い人",
+  "exampleKana": "つよい ひと",
+  "exampleEnglish": "a strong person"
+ },
+ "集める": {
+  "say": "to gather",
+  "use": "Use it when you bring people or things together.",
+  "example": "切手を集める",
+  "exampleKana": "きって を あつめる",
+  "exampleEnglish": "to collect stamps"
+ },
+ "入る": {
+  "use": "Use it when you join a team or a club. It also means to enter a place.",
+  "example": "クラブに入る",
+  "exampleKana": "くらぶ に はいる",
+  "exampleEnglish": "to join a club"
+ },
+ "覚える": {
+  "use": "Use it when you learn something and keep it in your memory.",
+  "example": "名前を覚える",
+  "exampleKana": "なまえ を おぼえる",
+  "exampleEnglish": "to remember a name"
+ },
+ "失礼": {
+  "use": "Say it politely when you enter or leave a room.",
+  "example": "お先に失礼します",
+  "exampleKana": "おさき に しつれいします",
+  "exampleEnglish": "excuse me for leaving first"
+ },
+ "負ける": {
+  "use": "Use it when you lose a game or a fight.",
+  "example": "試合に負ける",
+  "exampleKana": "しあい に まける",
+  "exampleEnglish": "to lose a match"
+ },
+ "どう": {
+  "use": "Use it to ask how something is, or how to do it.",
+  "example": "どうですか",
+  "exampleKana": "どうですか",
+  "exampleEnglish": "How is it?"
+ },
+ "今度": {
+  "use": "It can mean this time or next time. The situation tells you which.",
+  "example": "今度こそ",
+  "exampleKana": "こんどこそ",
+  "exampleEnglish": "this time for sure"
+ },
+ "かける": {
+  "use": "Use it when you spend time or money on something.",
+  "example": "時間をかける",
+  "exampleKana": "じかん を かける",
+  "exampleEnglish": "to spend time"
+ },
+ "大人": {
+  "use": "Use it for anyone who is grown up.",
+  "example": "大人になる",
+  "exampleKana": "おとな に なる",
+  "exampleEnglish": "to become an adult"
+ },
+ "高い": {
+  "say": "expensive",
+  "use": "Use it when the price is high. It also means tall or high.",
+  "example": "高い時計",
+  "exampleKana": "たかい とけい",
+  "exampleEnglish": "an expensive watch"
+ },
+ "素晴らしい": {
+  "use": "Use it when something really impresses you.",
+  "example": "素晴らしい景色",
+  "exampleKana": "すばらしい けしき",
+  "exampleEnglish": "a wonderful view"
+ },
+ "役に立つ": {
+  "use": "Use it for things or people that help you.",
+  "example": "役に立つ本",
+  "exampleKana": "やくにたつ ほん",
+  "exampleEnglish": "a useful book"
+ },
+ "黒": {
+  "use": "Use it as the name of the color.",
+  "example": "黒が好き",
+  "exampleKana": "くろ が すき",
+  "exampleEnglish": "I like black"
+ },
+ "息子": {
+  "use": "Use it when you talk about your own son.",
+  "example": "息子が二人いる",
+  "exampleKana": "むすこ が ふたり いる",
+  "exampleEnglish": "I have two sons"
+ },
+ "友達": {
+  "use": "Use it for any friend, close or not.",
+  "example": "友達と遊ぶ",
+  "exampleKana": "ともだち と あそぶ",
+  "exampleEnglish": "to hang out with friends"
+ },
+ "捕まえる": {
+  "use": "Use it when you catch a person or an animal.",
+  "example": "魚を捕まえる",
+  "exampleKana": "さかな を つかまえる",
+  "exampleEnglish": "to catch a fish"
+ },
+ "面白い": {
+  "use": "Use it for things that are fun, interesting, or funny.",
+  "example": "面白い映画",
+  "exampleKana": "おもしろい えいが",
+  "exampleEnglish": "an interesting movie"
+ },
+ "家族": {
+  "use": "Use it when you talk about your own family.",
+  "example": "家族と旅行する",
+  "exampleKana": "かぞく と りょこう する",
+  "exampleEnglish": "to travel with my family"
+ },
+ "住む": {
+  "use": "Use it to say where someone lives.",
+  "example": "東京に住む",
+  "exampleKana": "とうきょう に すむ",
+  "exampleEnglish": "to live in Tokyo"
+ },
+ "手": {
+  "say": "hand",
+  "use": "Use it for your hand. To lend a hand means to help, just like in English.",
+  "example": "手を洗う",
+  "exampleKana": "て を あらう",
+  "exampleEnglish": "to wash your hands"
+ },
+ "休む": {
+  "use": "Use it when you rest, or take a day off.",
+  "example": "少し休む",
+  "exampleKana": "すこし やすむ",
+  "exampleEnglish": "to rest a little"
+ },
+ "光": {
+  "use": "Use it for light you can see, like sunlight.",
+  "example": "月の光",
+  "exampleKana": "つき の ひかり",
+  "exampleEnglish": "moonlight"
+ },
+ "帰る": {
+  "use": "Use it when someone leaves to go back home.",
+  "example": "もう帰ります",
+  "exampleKana": "もう かえります",
+  "exampleEnglish": "I'm leaving now"
+ },
+ "次": {
+  "use": "Use it for whatever comes next.",
+  "example": "次の駅",
+  "exampleKana": "つぎ の えき",
+  "exampleEnglish": "the next station"
+ },
+ "約束": {
+  "use": "Use it for a promise, or a plan to meet someone.",
+  "example": "約束を守る",
+  "exampleKana": "やくそく を まもる",
+  "exampleEnglish": "to keep a promise"
+ },
+ "男": {
+  "use": "Use it for a man. On its own, it can sound a little blunt.",
+  "example": "男の人",
+  "exampleKana": "おとこ の ひと",
+  "exampleEnglish": "the polite way to say man"
+ },
+ "しっかり": {
+  "use": "Use it when you do something firmly or properly.",
+  "example": "しっかり持って",
+  "exampleKana": "しっかり もって",
+  "exampleEnglish": "hold it tight"
+ },
+ "もちろん": {
+  "use": "Use it to say yes with confidence.",
+  "example": "もちろんいいよ",
+  "exampleKana": "もちろん いいよ",
+  "exampleEnglish": "of course it's okay"
+ },
+ "どうして": {
+  "use": "Use it when you want to know the reason.",
+  "example": "どうして泣いてるの",
+  "exampleKana": "どうして ないてるの",
+  "exampleEnglish": "Why are you crying?"
+ },
+ "紹介": {
+  "use": "Use it when you introduce someone to other people.",
+  "example": "友達を紹介する",
+  "exampleKana": "ともだち を しょうかい する",
+  "exampleEnglish": "to introduce a friend"
+ },
+ "服": {
+  "use": "Use it for the clothes you wear.",
+  "example": "服を買う",
+  "exampleKana": "ふく を かう",
+  "exampleEnglish": "to buy clothes"
+ },
+ "大丈夫": {
+  "use": "Use it to ask if someone is okay, or to say that you're fine.",
+  "example": "大丈夫ですか",
+  "exampleKana": "だいじょうぶですか",
+  "exampleEnglish": "Are you okay?"
+ },
+ "聞く": {
+  "use": "Use it when you listen to something. It also means to ask.",
+  "example": "音楽を聞く",
+  "exampleKana": "おんがく を きく",
+  "exampleEnglish": "to listen to music"
+ },
+ "用意": {
+  "use": "Use it when you get something ready.",
+  "example": "朝ご飯を用意する",
+  "exampleKana": "あさごはん を ようい する",
+  "exampleEnglish": "to prepare breakfast"
+ },
+ "頭": {
+  "use": "Use it for your head, and also to say how smart someone is.",
+  "example": "頭がいい",
+  "exampleKana": "あたま が いい",
+  "exampleEnglish": "to be smart"
+ },
+ "力": {
+  "say": "strength",
+  "use": "Use it for physical strength, or any kind of power.",
+  "example": "力を貸して",
+  "exampleKana": "ちから を かして",
+  "exampleEnglish": "lend me your strength"
+ },
+ "やっと": {
+  "use": "Use it when something happens after a long wait.",
+  "example": "やっと終わった",
+  "exampleKana": "やっと おわった",
+  "exampleEnglish": "It's finally over."
+ },
+ "見つける": {
+  "use": "Use it when you find something you were looking for.",
+  "example": "仕事を見つける",
+  "exampleKana": "しごと を みつける",
+  "exampleEnglish": "to find a job"
+ },
+ "指輪": {
+  "use": "Use it for a ring you wear on your finger.",
+  "example": "指輪をつける",
+  "exampleKana": "ゆびわ を つける",
+  "exampleEnglish": "to put on a ring"
+ },
+ "一番": {
+  "use": "Put it before a word to say the most.",
+  "example": "一番好き",
+  "exampleKana": "いちばん すき",
+  "exampleEnglish": "I like it the most"
+ },
+ "いつも": {
+  "use": "Use it for things that happen all the time.",
+  "example": "いつもありがとう",
+  "exampleKana": "いつも ありがとう",
+  "exampleEnglish": "Thank you, as always."
+ }
+}
