@@ -1,0 +1,8 @@
+/data/
+/export/
+/bin/
+.env
+.venv/
+__pycache__/
+*.mkv
+*.mp4
