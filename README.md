@@ -30,6 +30,8 @@ It works with any anime. Each episode needs:
 
 Clips go to `export/<name>/`. What the voice says about each word is in `lessons/notes.json`; other words get an example sentence from the dictionary.
 
+A word is taught only once across all series. `data/<name>/taught.json` lists the words of each show; delete it to allow them again. Lines forced in by hand are always kept.
+
 `series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in. See `series/tempal.json`.
 
 The full spec is in [CLAUDE.md](CLAUDE.md). `legacy/` holds the old Svelte movie app that used to live in this repo.

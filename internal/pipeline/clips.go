@@ -157,6 +157,11 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	if err != nil {
 		return err
 	}
+	taught, err := taughtElsewhere("data", name)
+	if err != nil {
+		return err
+	}
+	repeated := map[string]bool{}
 	series.Skip = append(series.Skip, songs(episodes)...)
 	var all []choice
 	for _, ep := range episodes {
@@ -166,6 +171,10 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 		}
 		fmt.Printf("%s: %d usable word choices\n", ep.name, len(found))
 		for _, c := range found {
+			if !c.forced && c.repeats(taught) {
+				repeated[c.Head] = true
+				continue
+			}
 			var ok bool
 			if c.note, ok = notes[c.Head]; !ok {
 				if c.note, ok = tools.exampleFor(c.Sense, c.Head, c.Reading); !ok && !c.forced {
@@ -176,7 +185,7 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 		}
 	}
 	chosen := pickBest(all, want)
-	fmt.Printf("selected %d clips\n", len(chosen))
+	fmt.Printf("left out %d words that other series teach\nselected %d clips\n", len(repeated), len(chosen))
 
 	var jobs []job
 	for i, c := range chosen {
@@ -191,7 +200,10 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	if err := addVoices(ctx, jobs, dir, force); err != nil {
 		return err
 	}
-	return renderAll(ctx, jobs, exportDir, force)
+	if err := renderAll(ctx, jobs, exportDir, force); err != nil {
+		return err
+	}
+	return saveTaught(filepath.Join(dir, "taught.json"), jobs)
 }
 
 // songs lists the lines that return in three or more episodes: opening, ending and "previously on".
