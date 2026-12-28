@@ -22,6 +22,8 @@ FFmpeg must be on the PATH. A static build in `bin/` works: `export PATH=$PWD/bi
     bin/harness ingest <season-folder> --series <name>
     bin/harness run --series <name> --clips 50
 
+Step-by-step guide: [USAGE.md](USAGE.md).
+
 It works with any anime. Each episode needs:
 
 - a video file (mkv, mp4, webm, avi, mov, ts) with an episode number in its name, one season per folder
