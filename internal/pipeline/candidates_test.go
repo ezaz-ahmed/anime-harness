@@ -94,3 +94,20 @@ func TestTexts(t *testing.T) {
 		t.Error("a hook over 8 words must fail")
 	}
 }
+
+func TestAllClips(t *testing.T) {
+	ep := &episode{name: "ep01"}
+	var all []choice
+	for i, w := range []string{"一", "二", "三", "四", "五", "六"} {
+		l := Line{}
+		l.Start = float64(100 * i)
+		ep.lines = append(ep.lines, l)
+		all = append(all, choice{Candidate: Candidate{Head: w, Reading: w, Index: i}, ep: ep})
+	}
+	if n := len(pickBest(all, 50)); n != perEpisode {
+		t.Errorf("a season takes %d from one episode, got %d", perEpisode, n)
+	}
+	if n := len(pickBest(all, 0)); n != 6 {
+		t.Errorf("want all 6, got %d", n)
+	}
+}

@@ -63,6 +63,9 @@ func TestSubtitleFile(t *testing.T) {
 	if got := subtitleFile(files, "Show - 01 [BD].mkv", "ep01"); got != "Show - 01.srt" {
 		t.Errorf("got %q", got)
 	}
+	if got := subtitleFile(files, "Other - 01.mkv", ""); got != "" {
+		t.Errorf("subtitles of another show used: %q", got)
+	}
 	if got := subtitleFile(files, "Show - 03.mkv", "ep03"); got != "" {
 		t.Errorf("got %q", got)
 	}
@@ -78,5 +81,23 @@ func TestSongs(t *testing.T) {
 	}
 	if got := songs(eps); len(got) != 3 || got[0] != "a1" {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestSeriesName(t *testing.T) {
+	for path, want := range map[string]string{
+		"/d/[SubsPlease] Tempal - Item no Chikara - 01v2 (1080p) [657EFD0C].mkv": "tempal-item-no-chikara-ep01",
+		"/d/Show.S02E11.1080p.x265.mkv":                                          "show-ep11",
+		"/d/My Show/epi1.mp4":                                                    "my-show-epi1",
+		"/d/My Show/01.mkv":                                                      "my-show-01",
+		"/d/Some Film (1080p).mkv":                                               "some-film",
+		"/進撃/巨人.mkv":                                                             "show",
+	} {
+		if got := SeriesName(path, false); got != want {
+			t.Errorf("%s: got %q, want %q", path, got, want)
+		}
+	}
+	if got := SeriesName("/d/[SubsPlease] My Show (01-12) (1080p)", true); got != "my-show" {
+		t.Errorf("folder: got %q", got)
 	}
 }

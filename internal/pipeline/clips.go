@@ -64,7 +64,7 @@ type Note struct {
 }
 
 const (
-	perEpisode = 4  // most clips from one episode
+	perEpisode = 4  // most clips from one episode, unless all clips are wanted
 	sameScene  = 60 // clips closer than this many seconds share a scene
 )
 
@@ -139,6 +139,7 @@ func confirmed(s ja.Sense, english string) bool {
 }
 
 // Run turns all ingested episodes of a series into rendered clips in exportDir.
+// want is the most clips to make; 0 makes every possible clip.
 func Run(ctx context.Context, name string, want int, force bool) error {
 	dir, exportDir := filepath.Join("data", name), filepath.Join("export", name)
 	var series Series
@@ -260,7 +261,7 @@ func loadEpisodes(dir string, fix [][2]string) ([]*episode, error) {
 	return out, nil
 }
 
-// pickBest ranks the season: forced picks first, then by score, with the variety rules.
+// pickBest ranks the season and takes the best, or all of them when want is 0: forced picks first, then by score, with the variety rules.
 func pickBest(all []choice, want int) []choice {
 	sort.SliceStable(all, func(i, j int) bool {
 		if all[i].forced != all[j].forced {
@@ -274,10 +275,10 @@ func pickBest(all []choice, want int) []choice {
 	var out []choice
 	perEp, usedWord := map[string]int{}, map[string]bool{}
 	for _, c := range all {
-		if len(out) == want {
+		if want > 0 && len(out) == want {
 			break
 		}
-		if usedWord[c.Head] || usedWord[c.Reading] || perEp[c.ep.name] >= perEpisode {
+		if usedWord[c.Head] || usedWord[c.Reading] || want > 0 && perEp[c.ep.name] >= perEpisode {
 			continue
 		}
 		clash := false

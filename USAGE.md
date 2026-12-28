@@ -4,45 +4,37 @@ It turns one season of any anime into short vertical clips. Each clip teaches on
 
 First time on a new PC? Do the "Set up" part of [README.md](README.md) first.
 
-## 1. Open the project
-
-Do this in every new terminal:
+## The short way
 
 ```sh
 cd /home/cortex/projects/me/anime-harness
-export PATH=$PWD/bin:$PATH
+./anime-harness "/mnt/c/Users/Cortex/Downloads/epi1.mp4"
 ```
 
-The second line lets the harness find FFmpeg. Ollama must be running too. If it is not, run `ollama serve` in another terminal.
-
-## 2. Prepare the season folder
-
-Put one season in one folder. Each episode needs:
-
-- a video (`.mkv`, `.mp4`, `.webm`, `.avi`, `.mov`, `.ts`) with the episode number in its name, such as `Show - 01.mkv` or `Show S01E01.mkv`
-- Japanese audio (an English dub in the same file is ignored)
-- English text subtitles, inside the video or as an `.srt`, `.ass` or `.vtt` file next to it
-
-A Windows folder such as `C:\Users\Cortex\Downloads\My Show` is written `/mnt/c/Users/Cortex/Downloads/My Show` here.
-
-## 3. Make the clips
-
-Choose a short name for the show, using only letters, digits, `-` and `_`. Use the same name in both commands.
+That is all. It makes every clip it can from the episode and prints where they are. Give it a folder instead to do a whole season:
 
 ```sh
-bin/harness ingest "/mnt/c/Users/Cortex/Downloads/My Show" --series myshow
-bin/harness run --series myshow --clips 50
+./anime-harness "/mnt/c/Users/Cortex/Downloads/My Show"
 ```
 
-`ingest` listens to the episodes and writes down the Japanese. `run` picks the lines, adds the voice and makes the clips.
+- Put quotes around the path. The Windows path `C:\Users\Cortex\Downloads` is written `/mnt/c/Users/Cortex/Downloads`.
+- Add `--clips 10` to get only the best 10.
+- Press Ctrl-C to stop. Run the same command again to continue.
+- Ollama must be running. If it is not, run `ollama serve` in another terminal.
 
-Press Ctrl-C to stop at any time. Run the same command again to continue. Keep the video files where they are until the clips are done.
+## What each episode needs
 
-## 4. Check and upload
+- a video: `.mkv`, `.mp4`, `.m4v`, `.webm`, `.avi`, `.mov`, `.ts` or `.m2ts`
+- Japanese audio (an English dub in the same file is ignored)
+- English text subtitles, inside the video or in a file next to it with the same name: `epi1.mp4` and `epi1.srt` (or `.ass`, `.vtt`)
 
-The clips are in `export/myshow/`. In Windows Explorer, open:
+Subtitles that are part of the picture cannot be read.
 
-    \\wsl.localhost\Ubuntu-24.04\home\cortex\projects\me\anime-harness\export\myshow
+For a season, put one season in one folder, with the episode number in each name, such as `Show - 01.mkv` or `Show S01E01.mkv`.
+
+## Check and upload
+
+The clips are in `export/<name>/`. The name comes from the file: `Show - 01.mkv` becomes `show-ep01`. A file called only `epi1.mp4` also gets the name of its folder: `downloads-epi1`. Choose your own with `--series myshow`.
 
 | File | What it is |
 |---|---|
@@ -52,6 +44,17 @@ The clips are in `export/myshow/`. In Windows Explorer, open:
 | `lesson.json` | everything the clip says, and its `lineId` |
 
 `index.csv` lists all the clips. Watch each clip before you upload it: the Japanese is written down by a machine and can be wrong. Uploading is done by hand.
+
+## The long way
+
+The same work in two steps. `run` takes the best 50 of a season, at most 4 from one episode; `--clips 0` takes all.
+
+```sh
+./anime-harness ingest "/mnt/c/Users/Cortex/Downloads/My Show" --series myshow
+./anime-harness run --series myshow --clips 50
+```
+
+In the rest of this page, `myshow` is the name of your show.
 
 ## Fix or change clips
 
@@ -73,27 +76,27 @@ The clips are in `export/myshow/`. In Windows Explorer, open:
 - `fix`: words that are always misheard in this show.
 - `clips`: lines to use for sure, with the word to teach and your own title (8 words at most).
 
-Then use `run` again. Only the clips that changed are made again.
+Then use the same command again. Only the clips that changed are made again.
 
-If you added a `skip` or a `clips` line, the clip numbers can move and old folders stay behind. Delete `export/myshow/` before you use `run`, and all clips are made again. Copy out anything you edited by hand first.
+If you added a `skip` or a `clips` line, the clip numbers can move and old folders stay behind. Delete `export/myshow/` first, and all clips are made again. Copy out anything you want to keep before that.
 
 ## Good to know
 
 - A word is taught only once across all shows. To allow a show's words again, delete `data/myshow/taught.json`.
 - Do not delete `data/`. It holds the dictionary, the written-down episodes and the list of taught words.
 - `--force` does the finished steps again. It is slow.
-- After you change Go code, build again: `go build -o bin/harness ./cmd/harness`
+- After you change Go code, build again: `go build -o anime-harness ./cmd/harness`
 
 ## When something goes wrong
 
 | Message | What to do |
 |---|---|
-| `connection refused` with port 11434 | Ollama is not running: `ollama serve` |
-| `"ffmpeg"` or `"ffprobe": executable file not found` | Do step 1 again |
+| `the local model is not available` | Run `ollama serve`. If it still fails, run `ollama pull qwen3.5:4b` |
+| `"ffmpeg"` or `"ffprobe": executable file not found` | Put FFmpeg in the `bin/` folder, see README.md |
 | `no English text subtitles` | Put an `.srt` or `.ass` file next to the video, with the same name |
 | `no Japanese audio track` | This file only has a dub, find another version |
 | `no episode number in the file name` | Rename the file, for example `Show - 01.mkv` |
-| `already holds ...` | Another show uses this `--series` name, choose a new one |
-| very few clips | The subtitles may not match the sound. Try another subtitle file and run `ingest` with `--force` |
+| `already holds ...` | Another video already has this name, add `--series` with a new one |
+| very few clips | The subtitles may not match the sound. Try another subtitle file and add `--force` |
 
 Other errors name a log file, usually `data/myshow/ep01/job.log`. The reason is at the end of it.

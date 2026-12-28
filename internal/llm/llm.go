@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"time"
@@ -18,6 +20,12 @@ func env(name, fallback string) string {
 	return fallback
 }
 
+// ErrServer means the model cannot answer at all, so asking the next question is useless.
+var ErrServer = errors.New("the local model is not available; start it with \"ollama serve\" and check \"ollama list\"")
+
+// WSL does not refuse a closed port, it hangs, so give up on connecting early.
+var client = &http.Client{Transport: &http.Transport{DialContext: (&net.Dialer{Timeout: 3 * time.Second}).DialContext}}
+
 // Ask sends one question and decodes the JSON answer into out.
 // check looks at out after decoding; a bad answer is retried twice.
 func Ask(ctx context.Context, system, question string, schema map[string]any, out any, check func() error) error {
@@ -26,7 +34,7 @@ func Ask(ctx context.Context, system, question string, schema map[string]any, ou
 		if err = ask(ctx, system, question, schema, 0.2+0.3*float64(try), out); err == nil {
 			err = check()
 		}
-		if err == nil || ctx.Err() != nil {
+		if err == nil || ctx.Err() != nil || errors.Is(err, ErrServer) {
 			return err
 		}
 	}
@@ -51,9 +59,12 @@ func ask(ctx context.Context, system, question string, schema map[string]any, te
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
+	if err != nil && ctx.Err() != nil {
+		return err // only this question was too slow
+	}
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrServer, err)
 	}
 	defer res.Body.Close()
 	var reply struct {
@@ -64,7 +75,7 @@ func ask(ctx context.Context, system, question string, schema map[string]any, te
 		return fmt.Errorf("model server: %s: %w", res.Status, err)
 	}
 	if len(reply.Choices) == 0 {
-		return fmt.Errorf("model server: %s: %v", res.Status, reply.Error)
+		return fmt.Errorf("%w: %s: %v", ErrServer, res.Status, reply.Error)
 	}
 	return json.Unmarshal([]byte(reply.Choices[0].Message.Content), out)
 }

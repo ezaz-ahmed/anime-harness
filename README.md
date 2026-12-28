@@ -13,20 +13,20 @@ I review each clip, and the approved ones are exported ready to upload to Facebo
     for n in 5 4; do curl -fL -o data/dict/n$n.csv https://raw.githubusercontent.com/elzup/jlpt-word-list/master/src/n$n.csv; done
     (cd workers && uv sync)
     ollama pull qwen3.5:4b
-    go build -o bin/harness ./cmd/harness
+    go build -o anime-harness ./cmd/harness
 
-FFmpeg must be on the PATH. A static build in `bin/` works: `export PATH=$PWD/bin:$PATH`.
+FFmpeg must be on the PATH or in `bin/` (`bin/ffmpeg` and `bin/ffprobe`).
 
 ## Use
 
-    bin/harness ingest <season-folder> --series <name>
-    bin/harness run --series <name> --clips 50
+    ./anime-harness "path/to/epi1.mp4"        every possible clip from one episode
+    ./anime-harness "path/to/season folder"   the same for a season
 
 Step-by-step guide: [USAGE.md](USAGE.md).
 
 It works with any anime. Each episode needs:
 
-- a video file (mkv, mp4, webm, avi, mov, ts) with an episode number in its name, one season per folder
+- a video file (mkv, mp4, webm, avi, mov, ts); in a season folder, with an episode number in its name
 - a Japanese audio track (an English dub next to it is ignored)
 - English text subtitles, inside the video or as an .srt, .ass or .vtt file next to it
 

@@ -76,6 +76,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
 
 ## Commands
 
+    harness <video-or-folder>              every possible clip, in one step
     harness ingest  <season-folder> --series <name>
     harness run     --series <name> --clips 50
     harness review  --series <name>        opens a local page

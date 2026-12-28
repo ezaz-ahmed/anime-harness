@@ -86,6 +86,9 @@ func judgeEpisode(ctx context.Context, t Tools, ep *episode, s Series, path stri
 				if ctx.Err() != nil {
 					return nil, ctx.Err()
 				}
+				if errors.Is(err, llm.ErrServer) {
+					return nil, err // saving this as a refusal would lose the line for good
+				}
 				j.Reject = err.Error()
 			}
 		}

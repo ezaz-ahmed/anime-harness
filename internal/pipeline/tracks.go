@@ -146,12 +146,53 @@ func episodeOf(name string) string {
 	return ""
 }
 
-// subtitleFile finds an English subtitle file for the episode in the same folder as the video.
+var (
+	inBrackets = regexp.MustCompile(`\[[^\]]*\]|\([^)]*\)`)
+	notName    = regexp.MustCompile(`[^a-z0-9]+`)
+	onlyNumber = regexp.MustCompile(`^(episode|epi|ep|e|video|movie)?-?\d*$`)
+)
+
+// SeriesName makes a short name from a video or folder: "show" for a folder, "show-ep01" for one episode.
+func SeriesName(path string, isDir bool) string {
+	slug := func(s string) string {
+		return strings.Trim(notName.ReplaceAllString(strings.ToLower(inBrackets.ReplaceAllString(s, " ")), "-"), "-")
+	}
+	base := filepath.Base(path)
+	if isDir {
+		if name := slug(base); name != "" {
+			return name
+		}
+		return "show"
+	}
+	stem := strings.TrimSuffix(base, filepath.Ext(base))
+	ep := episodeOf(base)
+	if ep != "" {
+		for _, re := range numberIn {
+			if at := re.FindStringIndex(stem); at != nil {
+				if before := slug(stem[:at[0]]); before != "" {
+					return before + "-" + ep // what follows the number is quality and group names
+				}
+				break
+			}
+		}
+	}
+	name := slug(stem)
+	if name == "" || onlyNumber.MatchString(name) { // "epi1.mp4" says nothing, its folder does
+		name = strings.Trim(slug(filepath.Base(filepath.Dir(path)))+"-"+name, "-")
+	}
+	if name == "" {
+		return "show"
+	}
+	return name
+}
+
+// subtitleFile finds an English subtitle file for the video in the same folder.
+// The file has the same name or, when ep is given, the same episode number.
 func subtitleFile(files []os.DirEntry, video, ep string) string {
 	stem := strings.TrimSuffix(video, filepath.Ext(video))
 	for _, f := range files {
 		name := f.Name()
-		if !hasType(name, subTypes) || !strings.HasPrefix(name, stem) && episodeOf(name) != ep {
+		if !hasType(name, subTypes) || !strings.HasPrefix(name, stem) && (ep == "" || episodeOf(name) != ep) {
 			continue
 		}
 		// "Show 01.ja.srt" names its language before the last dot.
