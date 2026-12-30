@@ -6,3 +6,4 @@
 - **Noto Sans JP Bold** (`assets/fonts`): SIL Open Font License 1.1, see `assets/fonts/OFL.txt`.
 - **Noto Color Emoji** (pictures on the board, installed on the system): SIL Open Font License 1.1, https://github.com/googlefonts/noto-emoji.
 - **Kokoro 82M** (voice-over model, https://huggingface.co/hexgrad/Kokoro-82M): Apache License 2.0.
+- **Hybrid Demucs** (removes the music from scenes, `HDEMUCS_HIGH_MUSDB_PLUS` from torchaudio): code MIT. The weights were trained on MUSDB-HQ and extra songs; MUSDB-HQ is for non-commercial research, so check this before earning money with the clips.

@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/ezaz-ahmed/anime-harness/internal/ja"
@@ -84,13 +85,13 @@ func TestMeaningUsedInTheSceneComesFirst(t *testing.T) {
 func TestTexts(t *testing.T) {
 	short := Lesson{English: "I refuse to lose!", Romaji: "makeru", Meaning: "to lose, to be defeated"}
 	long := Lesson{English: "That was a very long line that nobody can read.", Romaji: "x", Meaning: "to pay (money), y"}
-	if writeTexts(&short) != nil || short.Hook != "How to say “to lose” in Japanese" {
+	if writeTexts(&short, 0) != nil || short.Hook != "No English! Say “to lose” in Japanese" {
 		t.Error(short.Hook)
 	}
-	if writeTexts(&long) != nil || long.Hook != "How to say “to pay” in Japanese" {
+	if writeTexts(&long, 0) != nil || long.Hook != "No English! Say “to pay” in Japanese" {
 		t.Error(long.Hook)
 	}
-	if writeTexts(&Lesson{English: "x", Hook: "one two three four five six seven eight nine"}) == nil {
+	if writeTexts(&Lesson{English: "x", Hook: "one two three four five six seven eight nine"}, 0) == nil {
 		t.Error("a hook over 8 words must fail")
 	}
 }
@@ -109,5 +110,32 @@ func TestAllClips(t *testing.T) {
 	}
 	if n := len(pickBest(all, 0)); n != 6 {
 		t.Errorf("want all 6, got %d", n)
+	}
+}
+
+func TestOpeningsDiffer(t *testing.T) {
+	for _, a := range asks {
+		if err := checkAsk(a); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, bad := range []string{"No mark here!", " / only the end", "only the start / ", "Say {日本|日本} / now!"} {
+		if checkAsk(bad) == nil {
+			t.Errorf("%q must fail", bad)
+		}
+	}
+	for i := range titles {
+		l := Lesson{Meaning: "to be defeated"}
+		if err := writeTexts(&l, i); err != nil || strings.Contains(l.Hook, "{") {
+			t.Errorf("%q %v", l.Hook, err)
+		}
+	}
+	own := Lesson{Ask: "You can't say {今日は|こんにちは}. / Now greet me!"}
+	if err := writeTexts(&own, 0); err != nil || own.Hook != "" {
+		t.Fatal(err, own.Hook)
+	}
+	p, point := own.teacherSpeech()
+	if len(p) != 3 || point != 2 || p[1].Kana != "こんにちは" || p[2].Text != "Now greet me!" {
+		t.Errorf("%d %+v", point, p)
 	}
 }

@@ -148,8 +148,14 @@ func (l Lesson) questionSpeech() []part {
 }
 
 // teacherSpeech should take 3 to 4 seconds: long enough to follow, short enough to keep the viewer.
-func (l Lesson) teacherSpeech() []part {
-	return []part{{Text: render.TeacherAsks + ",", Pause: 0.2}, {Text: strings.TrimRight(l.Teacher, ".,!?") + "?", Pause: 0.2}}
+// point is the position of the first part he points at.
+func (l Lesson) teacherSpeech() (parts []part, point int) {
+	before, after, _ := strings.Cut(l.Ask, " / ")
+	parts, _ = splitExplain(before)
+	parts[len(parts)-1].Pause = 0.2
+	end, _ := splitExplain(after)
+	end[len(end)-1].Pause = 0.2
+	return append(parts, end...), len(parts)
 }
 
 // addVoices speaks all texts in one run of the voice model and sets the card and question lengths.
@@ -161,9 +167,10 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		cardParts, _ := j.lesson.cardSpeech()
 		j.clip.CardFrames = filepath.Join(j.work, "card")
 		texts := []speech{{j.clip.CardVoice, cardParts}, {j.clip.QuestionVoice, j.lesson.questionSpeech()}}
-		if j.lesson.Teacher != "" {
+		if j.lesson.Ask != "" {
 			j.clip.TeacherVoice, j.clip.TeacherFrames = filepath.Join(j.work, "teacher.wav"), filepath.Join(j.work, "teacher")
-			texts = append(texts, speech{j.clip.TeacherVoice, j.lesson.teacherSpeech()})
+			parts, _ := j.lesson.teacherSpeech()
+			texts = append(texts, speech{j.clip.TeacherVoice, parts})
 		}
 		for _, s := range texts {
 			var old spoken
@@ -209,12 +216,14 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 			if err := ReadJSON(c.TeacherVoice+".json", &teacher); err != nil {
 				return err
 			}
-			c.TeacherTime, c.TeacherPointAt = math.Ceil(teacher.Length*30)/30, teacher.Starts[1] // whole frames
-			asks, phrase := teacher.words(0, 1), teacher.words(1, 2)
-			asks[len(asks)-1].Text = strings.TrimRight(asks[len(asks)-1].Text, ",")
-			phrase[0].Text = "“" + phrase[0].Text
-			phrase[len(phrase)-1].Text = strings.TrimRight(phrase[len(phrase)-1].Text, "?") + "”"
-			c.TeacherSays, c.TeacherPhrase = append(asks, phrase...), len(asks)
+			_, point := jobs[i].lesson.teacherSpeech()
+			c.TeacherTime, c.TeacherPointAt = math.Ceil(teacher.Length*30)/30, teacher.Starts[point] // whole frames
+			for n, p := range teacher.Parts {
+				if p.Kana != "" { // a beginner reads romaji
+					teacher.Words[n][0].Text, _ = spacedRomaji(p.Kana) // checked by checkAsk
+				}
+			}
+			c.TeacherSays, c.TeacherPhrase = teacher.words(0, len(teacher.Parts)), len(teacher.words(0, point))
 		}
 		if short := 15.1 - c.Length(); short > 0 {
 			c.QuestionTime += min(short, 3) // a little more time to think of an answer

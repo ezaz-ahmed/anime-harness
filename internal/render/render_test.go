@@ -81,3 +81,14 @@ func TestSpokenWordsAppearInTime(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyTheVoicesOfTheSceneAreHeard(t *testing.T) {
+	c := Clip{Video: "ep.mkv", Vocals: "vocals.wav", Start: 10, End: 18, LineStart: 10.05, LineEnd: 13, CardTime: 5, QuestionTime: 2}
+	args := strings.Join(c.Args("a", "f", "o"), " ")
+	if strings.Contains(args, "[0:a") || strings.Contains(args, "[1:a") || !strings.Contains(args, "-i vocals.wav") {
+		t.Errorf("the sound of the video is used\n%s", args)
+	}
+	if !strings.Contains(args, "[again]atrim=0.050:3.000") {
+		t.Errorf("the replay does not start at the line\n%s", args)
+	}
+}

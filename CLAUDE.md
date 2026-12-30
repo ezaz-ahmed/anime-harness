@@ -20,15 +20,24 @@ Code runs the pipeline. The LLM only makes creative choices. Dictionary facts co
 
 | Part | On screen | Sound |
 |---|---|---|
-| Teacher, 0-4 s | The animated teacher pops up in front of a blurred still of the scene, then points at the phrase | Voice: "Want to know how Japanese people say 'I'd like to thank you'?" |
-| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles. A short title above only when the teacher did not open the clip | Original |
+| Teacher, 0-4 s | The animated teacher pops up in front of a blurred still of the scene, then points at the last part of his hook | Voice, a different hook in every clip: "Your ramen hit the floor. React in Japanese. Go!" |
+| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles. A short title above only when the teacher did not open the clip | Only the voices: Demucs removes the music and effects |
 | Board | A plain dark blue screen. One Japanese text at a time: an emoji picture, the text very large, kana and romaji, the meaning. The text zooms in when he says it, and a part of it grows each time he says that part. No paragraph of explanation: his words appear as subtitles. The teacher stands below and explains | Voice: "orei means thanks", when to use it, then "orei o iu means to say thank you" and how the two differ |
-| Slow replay | The line again, slower: Japanese with the word highlighted, English above | Original, slowed |
+| Slow replay | The line again, slower: Japanese with the word highlighted, English above | Only the voices, slowed |
 | Question | "Can you use "tsuyoi" in a sentence?" | Voice |
+
+Hooks rotate between four styles:
+
+- Challenge: "You can't say konnichiwa. Now greet me!"
+- Curiosity: "You've heard this in anime, but do you know what it means?"
+- Common mistake: "Stop using this Japanese word in the wrong situation!"
+- Real-life scenario: "You're meeting your Japanese boss at 8 AM. What do you say?"
+
+A phrase has its own hook, `ask` in `lessons/phrases.json` or `series/<name>.json`. What comes after ` / ` is shown big while he points at it. Without one, code takes the next from a list in `internal/pipeline/ask.go`. The titles of clips without the teacher rotate through the same styles.
 
 Everything the teacher says is shown word by word, two or three words at a time, each word popping in yellow at the moment it is spoken. The times come from Kokoro.
 
-The teacher explains the board in every clip. He opens a word clip only when it has a `teacher` phrase in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
+The teacher explains the board in every clip. He opens a word clip only when it has an `ask` in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
 
 He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
 
@@ -47,7 +56,7 @@ Length 15 to 45 s.
 - SQLite for state (`modernc.org/sqlite`, no CGO)
 - `kagome` for splitting Japanese into words with readings
 - JMdict for meanings. Record its attribution in `licenses.md` and in the clip description.
-- Python only in `workers/` for WhisperX (alignment and missing subtitles), Kokoro (voice-over) and the teacher's frames
+- Python only in `workers/` for WhisperX (alignment and missing subtitles), Kokoro (voice-over), Demucs (voices without music, included in torchaudio) and the teacher's frames
 - Playwright with headless Chromium, only to turn the teacher SVG into PNG frames
 - FFmpeg for everything else visual. Captions and cards are ASS subtitles rendered by libass.
 - LLM through an OpenAI-compatible endpoint set in `.env`, served by Ollama on this machine.
@@ -62,6 +71,7 @@ The harness never calls a cloud model or paid API. Once models are downloaded, `
 | Score lines, choose meanings, write hooks | Qwen3.5 9B Q4 (partly in RAM) or a Qwen model of about 4B (fits in 6 GB) |
 | Word timing, missing subtitles | Whisper `large-v3-turbo`, int8 |
 | Voice-over | Kokoro 82M |
+| Remove music from scenes | Hybrid Demucs (`HDEMUCS_HIGH_MUSDB_PLUS`) |
 
 Test both LLM sizes on the same 30 lines that I have rated. Keep the smaller one if its choices are about as good.
 
@@ -107,11 +117,12 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
     internal/review/    local web page
     workers/align.py    Japanese text and timing
     workers/speak.py    voice-over
+    workers/vocals.py   voices of a scene without the music
     workers/teacher.py  frames of the animated teacher
     assets/teacher/     the teacher SVG
     lessons/notes.json  how to use each word, with an example and how they differ
     lessons/phrases.json  set phrases and full sentences
-    series/<name>.json  names of characters, skip ranges, style, teacher phrases
+    series/<name>.json  names of characters, skip ranges, style, teacher hooks
     data/<name>/ep01/   all outputs for one episode
     export/<name>/      finished clips
     eval/ratings.csv

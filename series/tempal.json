@@ -11,11 +11,11 @@
   "clips": {
     "ep01-0003": {
       "word": "きっと",
-      "hook": "The scariest enemy isn't a monster"
+      "hook": "You're 99% sure. Say it in Japanese!"
     },
     "ep01-0310": {
       "word": "お礼",
-      "teacher": "I'd like to thank you"
+      "ask": "Stop using {ありがとう|ありがとう} / for every thank you!"
     }
   },
   "fix": [

@@ -32,8 +32,8 @@ type Series struct {
 type Pick struct {
 	Word string `json:"word"`
 	Hook string `json:"hook"`
-	// Teacher is an English phrase. The animated teacher opens the clip and asks how to say it.
-	Teacher string `json:"teacher"`
+	// Ask lets the animated teacher open the clip with these words. He points at what comes after " / ".
+	Ask string `json:"ask"`
 }
 
 // Lesson is everything a finished clip says.
@@ -49,7 +49,7 @@ type Lesson struct {
 	Japanese string `json:"japanese"`
 	English  string `json:"english"`
 	Hook     string `json:"hook"`
-	Teacher  string `json:"teacher,omitempty"`
+	Ask      string `json:"ask,omitempty"` // the teacher opens the clip with it
 	Note
 	Phrase     []Row   `json:"phrase,omitempty"` // for a clip that teaches a phrase or sentence
 	Question   string  `json:"question"`
@@ -221,7 +221,7 @@ func Run(ctx context.Context, name string, want int, only string, force bool) er
 	var jobs []job
 	for i, c := range chosen {
 		folder := filepath.Join(exportDir, fmt.Sprintf("%03d-%s", i+1, c.slug()))
-		j, err := c.prepare(tools, dir, folder)
+		j, err := c.prepare(tools, dir, folder, i)
 		if err != nil {
 			fmt.Printf("%s %s rejected: %v\n", c.LineID, c.Head, err)
 			continue
@@ -241,6 +241,9 @@ func Run(ctx context.Context, name string, want int, only string, force bool) er
 		jobs = some
 	}
 	if err := addVoices(ctx, jobs, dir, force); err != nil {
+		return err
+	}
+	if err := addVocals(ctx, jobs, dir, force); err != nil {
 		return err
 	}
 	status, err := renderAll(ctx, jobs, force)
@@ -384,10 +387,11 @@ type job struct {
 	folder string
 	work   string // where the ASS file and the log go
 	outfit int    // what the teacher wears
+	audio  int    // position of the Japanese track among the audio tracks
 }
 
 // prepare writes the lesson and checks it. It returns an error when the clip must be rejected.
-func (c choice) prepare(t Tools, dir, folder string) (job, error) {
+func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 	l := c.line()
 	words, ok := t.reliable(c.ep.lines, c.Index)
 	if !ok {
@@ -399,10 +403,12 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	}
 	les := Lesson{LineID: c.LineID, EntryID: c.Entry.ID, Word: c.Word.Surface, Head: c.Head, Kana: c.Reading, Romaji: romaji,
 		Meaning: meaningFor(c.Sense, l.En), Level: fmt.Sprintf("N%d", c.Level), Japanese: tight(l.Ja), English: strings.ToUpper(l.En[:1]) + l.En[1:],
-		Confidence: l.Confidence, Scores: c.Scores, Note: c.note, Teacher: c.pick.Teacher}
+		Confidence: l.Confidence, Scores: c.Scores, Note: c.note, Ask: c.pick.Ask}
 	if c.phrase != nil {
 		les.Phrase, les.Meaning, les.Level = c.phrase.Rows, c.phrase.Rows[0].English, ""
-		les.Teacher = c.phrase.Teacher
+		if les.Ask = c.phrase.Ask; les.Ask == "" {
+			les.Ask = asks[n%len(asks)]
+		}
 		r, err := spacedRomaji(c.phrase.Rows[0].Kana)
 		if err != nil {
 			return job{}, err
@@ -426,7 +432,7 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	if c.pick.Hook != "" {
 		les.Hook = c.pick.Hook
 	}
-	if err := writeTexts(&les); err != nil {
+	if err := writeTexts(&les, n); err != nil {
 		return job{}, err
 	}
 	if err := WriteJSON(saved, les); err != nil {
@@ -434,9 +440,9 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	}
 
 	start, end := scene(c.ep.lines, c.Index)
-	clip := render.Clip{Video: c.ep.video, Audio: c.ep.audio, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
+	clip := render.Clip{Video: c.ep.video, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
 		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English, Question: les.Question,
-		Head: les.Head, Teacher: les.Teacher}
+		Head: les.Head, Teacher: les.Ask}
 	for i, row := range les.rows() {
 		r, err := spacedRomaji(row.Kana)
 		if err != nil {
@@ -452,9 +458,6 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Sound: sound, English: row.English, Picture: row.Icon})
 	}
 	for _, o := range c.ep.lines {
-		if o.End > end && o.Start < end+15 { // 15 s is longer than any card
-			clip.QuietCard = true
-		}
 		if o.End > start+0.1 && o.Start < end-0.1 {
 			text := o.En
 			if o.ID == l.ID {
@@ -463,7 +466,7 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 			clip.Captions = append(clip.Captions, render.Caption{Start: o.Start, End: o.End, Text: text})
 		}
 	}
-	return job{lesson: les, clip: clip, folder: folder, work: work}, nil
+	return job{lesson: les, clip: clip, folder: folder, work: work, audio: c.ep.audio}, nil
 }
 
 // renderAll runs a small worker pool: three goroutines take jobs from one channel until it is empty.
@@ -525,7 +528,7 @@ func (j job) render(ctx context.Context, force bool) error {
 	_ = ReadJSON(acts, &drawn)
 	sameOutfit := len(drawn) > 0 && drawn[0].Outfit == j.outfit
 	old, _ := os.ReadFile(assPath)
-	if !force && exists(out) && exists(filepath.Join(j.folder, "cover.jpg")) && string(old) == ass && sameOutfit {
+	if !force && exists(out) && exists(filepath.Join(j.folder, "cover.jpg")) && string(old) == ass && sameOutfit && !newer(j.clip.Vocals, out) {
 		return nil
 	}
 	if err := os.MkdirAll(j.folder, 0o755); err != nil {

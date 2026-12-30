@@ -82,15 +82,15 @@ In the rest of this page, `myshow` is the name of your show.
   "skip": ["ep06-0169"],
   "fix": [["wrong Japanese", "right Japanese"]],
   "clips": {
-    "ep01-0003": { "word": "きっと", "hook": "The scariest enemy isn't a monster" },
-    "ep01-0310": { "word": "お礼", "teacher": "I'd like to thank you" }
+    "ep01-0003": { "word": "きっと", "hook": "You're 99% sure. Say it in Japanese!" },
+    "ep01-0310": { "word": "お礼", "ask": "Stop using {ありがとう|ありがとう} / for every thank you!" }
   }
 }
 ```
 
 - `skip`: lines that must not be used. Find a clip's `lineId` in its `lesson.json`.
 - `fix`: words that are always misheard in this show.
-- `clips`: lines to use for sure, with the word to teach and your own title (8 words at most). Add `teacher` to open the clip with the animated teacher.
+- `clips`: lines to use for sure, with the word to teach and your own title (8 words at most). Add `ask` to open the clip with the animated teacher.
 
 Then use the same command again, or make just one clip as shown below. Only the clips that changed are made again.
 
@@ -102,7 +102,7 @@ Add it to `lessons/phrases.json`. The harness looks for it in every show and use
 
 ```json
 {
-  "teacher": "leave it to me",
+  "ask": "Anime heroes love this line. / Do you know what it means?",
   "rows": [
     { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "leave it to me", "explain": "A bold line for a hero.", "icon": "🦸" },
     { "ja": "任せてください", "kana": "まかせて ください", "english": "please leave it to me", "explain": "The polite way.", "icon": "💼" }
@@ -112,6 +112,7 @@ Add it to `lessons/phrases.json`. The harness looks for it in every show and use
 
 - The first row is the phrase, spelled as it is in the show. To find lines, look at `ja` in `data/myshow/ep01/lines.json`.
 - The other rows take it apart, or compare it with a polite or casual version. Use 2 or 3, so the clip stays under 45 seconds.
+- `ask` is the hook. He points at what comes after ` / `, and that part is shown big. Write Japanese in it as `{ありがとう|ありがとう}`: the Japanese voice says it and the screen shows romaji. Keep it under about 11 words, so he is done in 4 seconds. Leave it out to get one from the list.
 - `icon` is the picture on the board, any emoji. For words, it is `icon` and `exampleIcon` in `lessons/notes.json`.
 - Write Japanese inside `explain` as `{俺|おれ}`. The Japanese voice says it, and that part of the text on the board grows.
 - Nothing checks the meanings here, so look them up in a dictionary.
@@ -119,10 +120,10 @@ Add it to `lessons/phrases.json`. The harness looks for it in every show and use
 
 ## Add the teacher to the start of a word clip
 
-He explains the board in every clip, and he always opens phrase clips. In a word clip you can also let him open it. He appears in the first 4 seconds and asks "Want to know how Japanese people say ...?". Then the clip goes on as usual.
+He explains the board in every clip, and he always opens phrase clips. In a word clip you can also let him open it. He appears in the first 4 seconds and opens with your hook. Then the clip goes on as usual.
 
 1. Find the clip's `lineId` and `head` (the word) in its `lesson.json`.
-2. In `series/myshow.json`, under `clips`, add that line with the word and a `teacher` phrase, as in the example above. Use the English of the line, about 5 words, so he is done in 4 seconds. Do not write "Want to know how Japanese people say", he adds that himself.
+2. In `series/myshow.json`, under `clips`, add that line with the word and an `ask`, as in the example above. The rules for `ask` are under "Teach a phrase".
 3. Make just that clip:
 
 ```sh

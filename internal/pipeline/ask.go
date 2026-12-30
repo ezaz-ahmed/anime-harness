@@ -188,12 +188,52 @@ func findSense(c Candidate, j judged) (ja.Sense, *ja.Entry, error) {
 	return ja.Sense{}, nil, errors.New("meaning not in JMdict")
 }
 
+// Openings rotate between four styles: challenge, curiosity, common mistake, real-life scenario.
+
+// asks are the teacher's openings for a phrase without one of its own. He points at what comes after " / ".
+var asks = []string{
+	"You can't use English. / Now say this in Japanese!",
+	"You've heard this in anime. / But do you know what it means?",
+	"Stop using this Japanese phrase / in the wrong situation!",
+	"You're in Tokyo and someone says this. / What do they mean?",
+}
+
+// titles open the clips without the teacher. {} is the meaning of the word.
+var titles = []string{
+	"No English! Say “{}” in Japanese",
+	"Heard this in anime? What's it mean?",
+	"Don't use this Japanese word wrong!",
+	"You're in Tokyo. Say “{}”!",
+}
+
+// checkAsk makes sure an opening can be spoken: "You can't say {こんにちは|こんにちは}. / Now greet me!"
+func checkAsk(s string) error {
+	before, after, _ := strings.Cut(s, " / ")
+	for _, half := range []string{before, after} {
+		parts, _ := splitExplain(half)
+		if len(parts) == 0 {
+			return fmt.Errorf("the ask %q needs words before and after \" / \"", s)
+		}
+		for _, p := range parts {
+			if _, err := spacedRomaji(p.Kana); err != nil {
+				return fmt.Errorf("the ask %q: %w", s, err)
+			}
+		}
+	}
+	return nil
+}
+
 // writeTexts fills in the hook and the question when they were not written by hand.
 // The 4B model copied the examples and invented facts about the scene, so code builds
 // both from the dictionary meaning.
-func writeTexts(l *Lesson) error {
-	if l.Hook == "" && l.Teacher == "" { // the teacher asks it himself
-		l.Hook = fmt.Sprintf("How to say “%s” in Japanese", l.spokenMeaning())
+// n is the number of the clip: neighbours open in different ways.
+func writeTexts(l *Lesson, n int) error {
+	if l.Ask != "" {
+		if err := checkAsk(l.Ask); err != nil {
+			return err
+		}
+	} else if l.Hook == "" {
+		l.Hook = strings.ReplaceAll(titles[n%len(titles)], "{}", l.spokenMeaning())
 	}
 	if l.Question == "" {
 		l.Question = fmt.Sprintf("Can you use “%s” in a sentence?", l.Romaji)

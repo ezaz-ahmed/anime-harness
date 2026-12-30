@@ -1,6 +1,6 @@
 [
  {
-  "teacher": "thank you very much",
+  "ask": "You can't just say {ありがとう|ありがとう}. / Now thank your teacher!",
   "rows": [
    {
     "ja": "ありがとうございます",
@@ -26,7 +26,7 @@
   ]
  },
  {
-  "teacher": "good work today",
+  "ask": "You've heard {お疲れ様|おつかれさま}. / But what does it mean?",
   "rows": [
    {
     "ja": "お疲れ様でした",
@@ -52,7 +52,7 @@
   ]
  },
  {
-  "teacher": "it can't be helped",
+  "ask": "Your ramen hit the floor. / React in Japanese. Go!",
   "rows": [
    {
     "ja": "仕方ない",
@@ -78,7 +78,7 @@
   ]
  },
  {
-  "teacher": "leave it to me",
+  "ask": "Anime heroes love this line. / Do you know what it means?",
   "rows": [
    {
     "ja": "俺に任せろ",
@@ -104,7 +104,7 @@
   ]
  },
  {
-  "teacher": "I'm the legendary blacksmith",
+  "ask": "You walk into a guild. / How do you introduce yourself?",
   "rows": [
    {
     "ja": "俺は伝説の鍛冶職人だ",
@@ -123,7 +123,7 @@
   ]
  },
  {
-  "teacher": "I'm back",
+  "ask": "Stop saying just {ただいま|ただいま} / when you're back at the office!",
   "rows": [
    {
     "ja": "ただいま戻りました",

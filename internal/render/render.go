@@ -9,9 +9,6 @@ import (
 // SlowSpeed is the speed of the second time the line is played.
 const SlowSpeed = 0.75
 
-// TeacherAsks is what the animated teacher says before his phrase.
-const TeacherAsks = "Want to know how Japanese people say"
-
 // Caption is one English subtitle shown during the scene. Times are episode times.
 type Caption struct {
 	Start, End float64
@@ -38,7 +35,7 @@ type Word struct {
 // Clip is everything needed to draw one one-line clip. Times are episode times.
 type Clip struct {
 	Video              string
-	Audio              int     // position of the Japanese track among the audio tracks
+	Vocals             string  // WAV file: only the voices of the scene, from Start to End
 	Start, End         float64 // the scene, it opens on the taught line
 	LineStart, LineEnd float64 // the taught line, played again slowly
 	Captions           []Caption
@@ -54,14 +51,13 @@ type Clip struct {
 	CardTime           float64
 	QuestionTime       float64
 	QuestionSays       []Word
-	Teacher            string  // the phrase he asks about; empty when the clip opens on the scene
+	Teacher            string  // his opening; empty when the clip opens on the scene
 	TeacherVoice       string  // WAV file
 	TeacherFrames      string  // folder of PNG frames
 	TeacherTime        float64 // seconds before the scene
 	TeacherPointAt     float64 // when he says the phrase
 	TeacherSays        []Word  // his whole question
-	TeacherPhrase      int     // position of the first word of the phrase in TeacherSays
-	QuietCard          bool    // someone speaks after the scene, so only the voice is heard
+	TeacherPhrase      int     // position in TeacherSays of the first word he points at
 }
 
 func (c Clip) sceneLen() float64 { return c.End - c.Start }
@@ -228,7 +224,12 @@ func (c Clip) ASS() (string, error) {
 	if c.Teacher != "" {
 		leave := opens - 0.02 // rounding must not leave his words on the first frame of the scene
 		asks, phrase := c.TeacherSays[:c.TeacherPhrase], c.TeacherSays[c.TeacherPhrase:]
-		half := (len(asks) + 1) / 2 // two even lines
+		half := (len(asks) + 1) / 2 // two even lines, or one for each sentence
+		for i, w := range asks[:len(asks)-1] {
+			if strings.ContainsAny(w.Text, ".!?") {
+				half = i + 1
+			}
+		}
 		for i, part := range [][]Word{asks[:half], asks[half:]} {
 			done := c.TeacherPointAt
 			if i == 0 && half < len(asks) {
@@ -299,13 +300,8 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 	input(c.Start, c.sceneLen())
 	input(c.LineStart, c.LineEnd-c.LineStart)
 	input(c.End-0.1, 0.1) // the frame to freeze
-	input(c.End, c.CardTime)
-	args = append(args, "-i", c.CardVoice, "-i", c.QuestionVoice, "-framerate", "30", "-i", c.CardFrames+"/%04d.png")
+	args = append(args, "-i", c.CardVoice, "-i", c.QuestionVoice, "-framerate", "30", "-i", c.CardFrames+"/%04d.png", "-i", c.Vocals)
 
-	underVoice := 0.12
-	if c.QuietCard {
-		underVoice = 0
-	}
 	fades := func(length float64) string {
 		return fmt.Sprintf("aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:%.3f,asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st=%.3f:d=0.08", length, length-0.08)
 	}
@@ -315,15 +311,14 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 	}
 	const blurred = "scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=9,eq=brightness=-0.12,scale=1080:1920,setsar=1"
 	graph := []string{
-		"[0:v]" + part(c.sceneLen()) + "[v1]", fmt.Sprintf("[0:a:%d]", c.Audio) + fades(c.sceneLen()) + "[a1]",
+		"[0:v]" + part(c.sceneLen()) + "[v1]",
+		"[6:a]asplit[said][again]", "[said]" + fades(c.sceneLen()) + "[a1]",
 		"[2:v]split[f1][f2]",
 		"[f1]" + part(c.CardTime) + "[v2]",
-		fmt.Sprintf("[3:a:%d]volume=%.2f,%s,afade=t=out:st=%.2f:d=1[under]", c.Audio, underVoice, fades(c.CardTime), c.CardTime-1),
-		"[4:a]" + fades(c.CardTime) + "[voice]",
-		"[under][voice]amix=inputs=2:normalize=0[a2]",
+		"[3:a]" + fades(c.CardTime) + "[a2]",
 		fmt.Sprintf("[1:v]setpts=(PTS-STARTPTS)/%.2f,%s[v3]", SlowSpeed, part(c.slowLen())),
-		fmt.Sprintf("[1:a:%d]atempo=%.2f,%s[a3]", c.Audio, SlowSpeed, fades(c.slowLen())),
-		"[f2]" + part(c.QuestionTime) + "[v4]", "[5:a]" + fades(c.QuestionTime) + "[a4]",
+		fmt.Sprintf("[again]atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,atempo=%.2f,%s[a3]", max(0, c.LineStart-c.Start), c.LineEnd-c.Start, SlowSpeed, fades(c.slowLen())),
+		"[f2]" + part(c.QuestionTime) + "[v4]", "[4:a]" + fades(c.QuestionTime) + "[a4]",
 		"[v1][a1][v2][a2][v3][a3][v4][a4]concat=n=4:v=1:a=1[v][a]",
 		"[v]split[bg][fg]",
 		"[bg]" + blurred + "[blur]",
@@ -331,7 +326,7 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 		fmt.Sprintf("[fg]scale=1080:%d:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1[frame]", frameEnd-frameTop),
 		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2:enable='lt(t,%.3f)+gte(t,%.3f)'[scenes]", (frameTop+frameEnd)/2, c.sceneLen(), c.sceneLen()+c.CardTime),
 		fmt.Sprintf("[scenes]drawbox=w=iw:h=ih:t=fill:color=%s:enable='gte(t,%.3f)*lt(t,%.3f)'[board]", boardColor, c.sceneLen(), c.sceneLen()+c.CardTime),
-		fmt.Sprintf("[6:v]setpts=PTS-STARTPTS+%.3f/TB[teach]", c.sceneLen()),
+		fmt.Sprintf("[5:v]setpts=PTS-STARTPTS+%.3f/TB[teach]", c.sceneLen()),
 		fmt.Sprintf("[board][teach]overlay=(W-w)/2:%d:eof_action=pass:enable='gte(t,%.3f)*lt(t,%.3f)'[lesson]", pictureTop, c.sceneLen(), c.sceneLen()+c.CardTime),
 	}
 	picture, sound := "[lesson]", "[a]"

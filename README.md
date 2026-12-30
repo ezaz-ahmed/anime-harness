@@ -39,11 +39,15 @@ Clips go to `export/<name>/`. There are two kinds:
 
 A word is taught only once across all series. `data/<name>/taught.json` lists the words of each show; delete it to allow them again. Lines forced in by hand are always kept.
 
-`series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in, phrases for the teacher. See `series/tempal.json`.
+`series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in, hooks for the teacher. See `series/tempal.json`.
+
+## Sound
+
+Only the voices of the anime are kept. `workers/vocals.py` removes the music and most effects with Hybrid Demucs, on the GPU. This makes the lines clearer and removes the soundtrack, but the picture and the voices still belong to the makers of the show.
 
 ## The teacher
 
-He explains the board in every clip. He also opens every phrase clip, and each word clip with a `teacher` phrase in `series/<name>.json`, by asking "Want to know how Japanese people say ...?" in the first 4 seconds. Everything he says appears word by word as he says it.
+He explains the board in every clip. He also opens every phrase clip, and each word clip with an `ask` in `series/<name>.json`, with a different hook each time, like "Your ramen hit the floor. React in Japanese. Go!", in the first 4 seconds. Everything he says appears word by word as he says it.
 
 He is one file, `assets/teacher/teacher.svg`. Open it in a browser to see all his expressions and his 30 outfits: half-zip hoodies in many colors, varsity and denim jackets, school uniforms, turtlenecks and yukata. Clip 001 gets the first outfit, 002 the second, and so on. To add or change one, edit the `outfits` list in that file. `workers/teacher.py` draws his frames, and his voice is Kokoro's Fenrir, with a young male blend for Japanese. Voices and speed are set in `workers/speak.py`.
 

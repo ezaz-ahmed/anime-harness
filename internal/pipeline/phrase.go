@@ -19,8 +19,8 @@ type Row struct {
 // Phrase is one item of lessons/phrases.json: a set phrase or a full sentence, written by hand and shared by all series.
 // The first row is the phrase itself. The others take it apart or compare it.
 type Phrase struct {
-	Teacher string `json:"teacher"`
-	Rows    []Row  `json:"rows"`
+	Ask  string `json:"ask,omitempty"` // the teacher's opening for this phrase, see checkAsk; empty takes one from the list
+	Rows []Row  `json:"rows"`
 }
 
 func (p Phrase) reading() string { return strings.ReplaceAll(p.Rows[0].Kana, " ", "") }
