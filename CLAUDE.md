@@ -39,7 +39,7 @@ Everything the teacher says is shown word by word, two or three words at a time,
 
 The teacher explains the board in every clip. He opens a word clip only when it has an `ask` in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
 
-He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
+He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. The gray hoodie is only for the profile picture and is never used in a clip. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
 
 The voice is a local TTS model (Kokoro): Fenrir (`am_fenrir`) for English, he is the teacher's voice in the whole clip, and a blend of 70% Kumo (`jm_kumo`) and 30% Alpha (`jf_alpha`) for Japanese words, which sounds like a young man.
 **`phrase`**: the same parts, but it teaches a set phrase (ありがとうございます) or a full sentence (俺は伝説の鍛冶職人だ). The board shows the whole phrase, then takes it apart or compares it with a polite or casual version. Phrases come from `lessons/phrases.json`, written by hand and shared by all shows. Code finds the clearest line that contains one. They come on top of the word clips, and the teacher always opens them.

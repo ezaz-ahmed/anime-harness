@@ -5,7 +5,7 @@ usage: teacher.py jobs.json
                "outfit": 1, "top": 0, "pictures": [[0, "🙇"]],
                "keys": [[0, "surprised"], [0.4, "talk"]]}]
   keys: from which second he holds which pose, see assets/teacher/teacher.svg. rise: he comes up from below.
-  outfit: number of his outfit, from 1. After the last one it starts again.
+  outfit: number of his outfit, from 1. After the last one it starts again. Outfit 1 is never worn in a clip.
   pictures: from which second which emoji is shown. With pictures, the frames are 1080 wide and he stands "top" below their upper edge.
 Writes folder/0000.png, 0001.png, ... at 30 frames per second.
 """
@@ -61,7 +61,8 @@ def main(jobs_path):
                 #teacher{{display:block;width:{width}px;margin:{top}px auto 0;filter:{EDGE}}}
                 #picture{{position:absolute;top:10px;width:100%;text-align:center;font:{PICTURE * 0.85}px/{PICTURE}px 'Noto Color Emoji'}}</style>
                 {svg}<div id="picture"></div>""")
-            page.evaluate("n => teacher.wear(n)", job.get("outfit", 1) - 1)
+            # the gray hoodie, position 0, is only for the profile picture: those clips get the olive jacket
+            page.evaluate("n => teacher.wear(n % teacher.outfits.length || 15)", job.get("outfit", 1) - 1)
             for i in range(round(job["seconds"] * FPS)):
                 t = i / FPS
                 low = 900 * max(0, 1 - t / RISE) ** 2 if job["rise"] else 0
