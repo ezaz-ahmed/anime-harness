@@ -36,6 +36,10 @@ func TestLessonFiles(t *testing.T) {
 			t.Errorf("%s: %v", w, err)
 		}
 		explains = append(explains, n.Explain)
+		l := Lesson{Head: w, Kana: w, Meaning: "x", Note: n}
+		if q := l.quiz(); checkExtras(l.rows(), n.Talk, &q) != nil {
+			t.Errorf("%s: %v", w, checkExtras(l.rows(), n.Talk, &q))
+		}
 	}
 	for _, p := range phrases {
 		if err := p.check(); err != nil {
@@ -69,7 +73,19 @@ func TestOutfitInEveryAct(t *testing.T) {
 	j := job{outfit: 5}
 	j.clip.Teacher = "thank you"
 	acts := j.acts()
-	if len(acts) != 2 || acts[0].Outfit != 5 || acts[1].Outfit != 5 {
+	if len(acts) != 3 || acts[0].Outfit != 5 || acts[1].Outfit != 5 || acts[2].Outfit != 5 {
 		t.Errorf("%+v", acts)
+	}
+}
+
+func TestQuizWaitsBeforeTheAnswer(t *testing.T) {
+	l := Lesson{Head: "お礼", Kana: "おれい", Meaning: "thanks", Note: Note{Example: "お礼を言う", ExampleKana: "おれい を いう", ExampleEnglish: "to say thank you"}}
+	parts, answer := l.questionSpeech()
+	if parts[answer].Text != "お礼を言う" || parts[answer-1].Pause != thinkTime || !parts[answer-1].Ticks {
+		t.Errorf("%+v", parts)
+	}
+	l.Quiz = &Quiz{Ask: "Which?", Right: "さようなら"}
+	if checkExtras(l.rows(), nil, l.Quiz) == nil {
+		t.Error("an answer that the lesson did not teach was accepted")
 	}
 }

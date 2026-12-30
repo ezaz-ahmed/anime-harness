@@ -10,25 +10,42 @@ const (
 	textWidth  = 840
 	hookTop    = 275
 	hookBox    = 150
-	phraseTop  = 405 // the teacher's phrase, under his question
-	phraseBox  = 110
-	teacherTop = 440
+	setupBox   = 124
+	phraseTop  = 402 // the teacher's phrase, under his question
+	phraseBox  = 130
+	teacherTop = 490
 
-	// The board: a picture, one Japanese text, its sound and its meaning. Under them the teacher's words, then he himself.
+	// The board: a picture, one Japanese text, its kana, romaji and meaning. Under them the teacher's words, then he himself.
 	pictureTop   = 262
-	rowTop       = 480
-	rowBox       = 290
-	soundTop     = 780
-	soundBox     = 112
-	englishTop   = 898
-	englishBox   = 118
-	sayTop       = 1035
-	sayBox       = 120
+	rowTop       = 474
+	rowBox       = 280
+	kanaTop      = 756
+	kanaBox      = 56
+	romajiTop    = 814
+	romajiBox    = 98
+	englishTop   = 914
+	englishBox   = 100
+	sayTop       = 1030
+	sayBox       = 110
 	cardTeachTop = 1130
 	frameTop     = 430
 	frameEnd     = 1038
 	capTop       = 1050
 	capBox       = 190
+
+	// The conversation: where it happens, then two bubbles.
+	whereBox    = 90
+	bubbleTop   = 400
+	bubbleBox   = 270
+	bubbleWidth = 740
+
+	// The quiz: the question, two answers, a bar that runs out, the reason.
+	askBox    = 140
+	optionTop = 440
+	optionBox = 216
+	barTop    = 928
+	whyTop    = 970
+	whyBox    = 120
 )
 
 // CardTeacher is how wide the teacher is while he explains the board, CardTeacherTop how far he stands below the picture.
@@ -54,17 +71,21 @@ func width(s string, size int) float64 {
 
 // Fit wraps pieces (words that must stay whole) into a box, using the largest size that fits.
 func Fit(pieces []string, boxHeight, maxSize, minSize int) (lines []string, size int, err error) {
+	return fitWidth(pieces, textWidth, boxHeight, maxSize, minSize)
+}
+
+func fitWidth(pieces []string, wide, boxHeight, maxSize, minSize int) (lines []string, size int, err error) {
 	for size = maxSize; size >= minSize; size -= 2 {
 		lines = []string{""}
 		ok := true
 		for _, p := range pieces {
 			last := &lines[len(lines)-1]
-			if *last != "" && width(strings.TrimSpace(*last+p), size) > textWidth {
+			if *last != "" && width(strings.TrimSpace(*last+p), size) > float64(wide) {
 				lines = append(lines, "")
 				last = &lines[len(lines)-1]
 			}
 			*last += p
-			ok = ok && width(strings.TrimSpace(*last), size) <= textWidth
+			ok = ok && width(strings.TrimSpace(*last), size) <= float64(wide)
 		}
 		if ok && len(lines)*size <= boxHeight {
 			for i := range lines {
@@ -87,4 +108,11 @@ func clean(s string) string {
 func timestamp(s float64) string {
 	cs := int(s*100 + 0.5)
 	return fmt.Sprintf("%d:%02d:%02d.%02d", cs/360000, cs/6000%60, cs/100%60, cs%100)
+}
+
+// roundRect is an ASS drawing of a rectangle with round corners.
+func roundRect(w, h, r int) string {
+	k := r * 45 / 100 // how far the curve handles stay from the corner
+	return fmt.Sprintf("m %d 0 l %d 0 b %d 0 %d %d %d %d l %d %d b %d %d %d %d %d %d l %d %d b %d %d 0 %d 0 %d l 0 %d b 0 %d %d 0 %d 0",
+		r, w-r, w-k, w, k, w, r, w, h-r, w, h-k, w-k, h, w-r, h, r, h, k, h, h-k, h-r, r, k, k, r)
 }

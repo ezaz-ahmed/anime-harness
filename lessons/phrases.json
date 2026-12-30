@@ -1,55 +1,83 @@
 [
  {
-  "ask": "You can't just say {ありがとう|ありがとう}. / Now thank your teacher!",
+  "ask": "Your teacher just helped you. / {ありがとう|ありがとう} is too casual!",
   "rows": [
    {
     "ja": "ありがとうございます",
     "kana": "ありがとう ございます",
     "english": "thank you very much",
-    "explain": "Use it to be polite, like with a teacher or in a shop.",
+    "explain": "The polite one, for teachers, strangers and shop staff.",
     "icon": "🙇"
    },
    {
     "ja": "ありがとう",
     "kana": "ありがとう",
     "english": "thanks",
-    "explain": "The first part alone is casual. Use it with friends and family.",
+    "explain": "The casual one, for friends and family.",
     "icon": "👋"
-   },
-   {
-    "ja": "ありがとうございました",
-    "kana": "ありがとう ございました",
-    "english": "thank you for what you did",
-    "explain": "The past form. Say it when it's over, like when you leave a restaurant.",
-    "icon": "🍽️"
    }
-  ]
+  ],
+  "talk": {
+   "where": "Your teacher gives you a book.",
+   "lines": [
+    {
+     "ja": "これどうぞ",
+     "kana": "これ どうぞ",
+     "english": "Here, this is for you."
+    },
+    {
+     "ja": "ありがとうございます",
+     "kana": "ありがとう ございます",
+     "english": "Thank you very much!"
+    }
+   ]
+  },
+  "quiz": {
+   "ask": "A friend hands you a drink. What sounds natural?",
+   "right": "ありがとう",
+   "wrong": "ありがとうございます",
+   "why": "With friends, keep it casual."
+  }
  },
  {
-  "ask": "You've heard {お疲れ様|おつかれさま}. / But what does it mean?",
+  "ask": "Your coworker is leaving. / Don't say {さようなら|さようなら}!",
   "rows": [
    {
     "ja": "お疲れ様でした",
     "kana": "おつかれさま でした",
     "english": "good work today",
-    "explain": "Say it to the people you worked with when the work is over.",
+    "explain": "“{疲れ|つかれ}” is tiredness. You thank them for their hard work.",
     "icon": "👏"
-   },
-   {
-    "ja": "疲れ",
-    "kana": "つかれ",
-    "english": "tiredness",
-    "explain": "This word is inside the phrase. You show respect for their hard work.",
-    "icon": "😓"
    },
    {
     "ja": "お疲れ",
     "kana": "おつかれ",
     "english": "good work",
-    "explain": "The short, casual version for close coworkers and friends.",
+    "explain": "The casual one, for friends.",
     "icon": "🍻"
    }
-  ]
+  ],
+  "talk": {
+   "where": "The work day is over.",
+   "lines": [
+    {
+     "ja": "お先に失礼します",
+     "kana": "おさきに しつれい します",
+     "english": "I'm heading out."
+    },
+    {
+     "ja": "お疲れ様でした",
+     "kana": "おつかれさま でした",
+     "english": "Good work today!"
+    }
+   ]
+  },
+  "quiz": {
+   "ask": "Your boss is leaving. What do you say?",
+   "right": "お疲れ様でした",
+   "wrong": "お疲れ",
+   "why": "The full form is polite."
+  }
  },
  {
   "ask": "Your ramen hit the floor. / React in Japanese. Go!",
@@ -58,41 +86,48 @@
     "ja": "仕方ない",
     "kana": "しかた ない",
     "english": "it can't be helped",
-    "explain": "Say it when you can't change something, so you accept it.",
+    "explain": "“{仕方|しかた}” is a way, “{ない}” is none. So you accept it.",
     "icon": "🤷"
-   },
-   {
-    "ja": "仕方",
-    "kana": "しかた",
-    "english": "way, method",
-    "explain": "Add “{ない}”, there is none, and you say: there's no way around it.",
-    "icon": "🛣️"
    },
    {
     "ja": "しょうがない",
     "kana": "しょうがない",
     "english": "it can't be helped",
-    "explain": "The same meaning, but more casual. Listen for it in anime.",
+    "explain": "The same, but casual. Listen for it in anime.",
     "icon": "😅"
    }
-  ]
+  ],
+  "talk": {
+   "where": "At the station.",
+   "lines": [
+    {
+     "ja": "電車が遅れてるよ",
+     "kana": "でんしゃ が おくれてる よ",
+     "english": "The train is late."
+    },
+    {
+     "ja": "仕方ないね",
+     "kana": "しかた ない ね",
+     "english": "It can't be helped."
+    }
+   ]
+  },
+  "quiz": {
+   "ask": "Same meaning. Which one is more casual?",
+   "right": "しょうがない",
+   "wrong": "仕方ない",
+   "why": "Friends say it a lot."
+  }
  },
  {
-  "ask": "Anime heroes love this line. / Do you know what it means?",
+  "ask": "Your friend needs help. / Answer like an anime hero!",
   "rows": [
    {
     "ja": "俺に任せろ",
     "kana": "おれ に まかせろ",
     "english": "leave it to me",
-    "explain": "A bold line for a hero. In real life, say it only to friends.",
+    "explain": "“{俺|おれ}” is a rough I, mostly used by men. Say this only to friends.",
     "icon": "🦸"
-   },
-   {
-    "ja": "俺",
-    "kana": "おれ",
-    "english": "I, me",
-    "explain": "A casual, rough word. It's mostly used by men.",
-    "icon": "👤"
    },
    {
     "ja": "任せてください",
@@ -101,7 +136,28 @@
     "explain": "The polite way. Use this one at work.",
     "icon": "💼"
    }
-  ]
+  ],
+  "talk": {
+   "where": "Your friend is moving house.",
+   "lines": [
+    {
+     "ja": "荷物が重いよ",
+     "kana": "にもつ が おもい よ",
+     "english": "My bags are heavy."
+    },
+    {
+     "ja": "俺に任せろ",
+     "kana": "おれ に まかせろ",
+     "english": "Leave it to me!"
+    }
+   ]
+  },
+  "quiz": {
+   "ask": "Your boss needs help. Which one is safe?",
+   "right": "任せてください",
+   "wrong": "俺に任せろ",
+   "why": "At work, always the polite one."
+  }
  },
  {
   "ask": "You walk into a guild. / How do you introduce yourself?",
@@ -110,42 +166,62 @@
     "ja": "俺は伝説の鍛冶職人だ",
     "kana": "おれ わ でんせつ の かじしょくにん だ",
     "english": "I'm the legendary blacksmith",
-    "explain": "“{俺|おれ}” is a rough I. Say it, then who you are, like an anime hero.",
+    "explain": "“{俺|おれ}” is a rough I. Bold, like an anime hero.",
     "icon": "⚒️"
    },
    {
     "ja": "私は学生です",
     "kana": "わたし わ がくせい です",
     "english": "I am a student",
-    "explain": "The same pattern, but polite. Use this one in real life.",
+    "explain": "The same pattern, but polite, for real life.",
     "icon": "🎓"
    }
-  ]
+  ],
+  "quiz": {
+   "ask": "You meet your new teacher. Which one fits?",
+   "right": "私は学生です",
+   "wrong": "俺は伝説の鍛冶職人だ",
+   "why": "Save the hero line for friends."
+  }
  },
  {
-  "ask": "Stop saying just {ただいま|ただいま} / when you're back at the office!",
+  "ask": "You're back at the office. / {ただいま|ただいま} is too casual!",
   "rows": [
    {
     "ja": "ただいま戻りました",
     "kana": "ただいま もどりました",
     "english": "I'm back",
-    "explain": "Say it politely when you return, for example to your office.",
+    "explain": "“{戻りました|もどりました}” means I have returned, politely.",
     "icon": "🏢"
    },
    {
     "ja": "ただいま",
     "kana": "ただいま",
     "english": "I'm home",
-    "explain": "On its own, you say it when you come home.",
+    "explain": "For coming home. Your family answers: “{おかえり}”.",
     "icon": "🏠"
-   },
-   {
-    "ja": "おかえり",
-    "kana": "おかえり",
-    "english": "welcome back",
-    "explain": "This is the answer from the person who waited for you.",
-    "icon": "🤗"
    }
-  ]
+  ],
+  "talk": {
+   "where": "Back from a meeting.",
+   "lines": [
+    {
+     "ja": "ただいま戻りました",
+     "kana": "ただいま もどりました",
+     "english": "I'm back."
+    },
+    {
+     "ja": "お疲れ様です",
+     "kana": "おつかれさま です",
+     "english": "Good work."
+    }
+   ]
+  },
+  "quiz": {
+   "ask": "Now you're home. What do you say?",
+   "right": "ただいま",
+   "wrong": "ただいま戻りました",
+   "why": "At home, keep it short."
+  }
  }
 ]

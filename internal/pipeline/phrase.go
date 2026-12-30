@@ -21,6 +21,23 @@ type Row struct {
 type Phrase struct {
 	Ask  string `json:"ask,omitempty"` // the teacher's opening for this phrase, see checkAsk; empty takes one from the list
 	Rows []Row  `json:"rows"`
+	Talk *Talk  `json:"talk,omitempty"`
+	Quiz *Quiz  `json:"quiz,omitempty"`
+}
+
+// Talk is a short conversation that uses the lesson in real life. Only Ja, Kana and English of a line are used.
+type Talk struct {
+	Where string `json:"where"` // said by the teacher first: "The work day is over."
+	Lines []Row  `json:"lines"` // two lines, by two speakers
+}
+
+// Quiz ends the clip: a question, time to think, the answer. Right and Wrong are Japanese texts from the rows,
+// so a quiz never brings in Japanese that the lesson did not teach.
+type Quiz struct {
+	Ask   string `json:"ask"`
+	Right string `json:"right"`
+	Wrong string `json:"wrong,omitempty"`
+	Why   string `json:"why,omitempty"`
 }
 
 func (p Phrase) reading() string { return strings.ReplaceAll(p.Rows[0].Kana, " ", "") }
@@ -35,7 +52,49 @@ func (p Phrase) check() error {
 			return fmt.Errorf("lessons/phrases.json: %q needs kana and english", r.Ja)
 		}
 	}
+	return checkExtras(p.Rows, p.Talk, p.Quiz)
+}
+
+// checkExtras refuses a conversation or a quiz that cannot be shown.
+func checkExtras(rows []Row, talk *Talk, quiz *Quiz) error {
+	if talk != nil {
+		if talk.Where == "" || len(talk.Lines) != 2 {
+			return fmt.Errorf("the talk of %q needs a where and two lines", rows[0].Ja)
+		}
+		for _, r := range talk.Lines {
+			if _, err := spacedRomaji(r.Kana); err != nil || r.Ja == "" || r.Kana == "" || r.English == "" {
+				return fmt.Errorf("the talk line %q needs kana and english", r.Ja)
+			}
+		}
+	}
+	if quiz != nil {
+		if quiz.Ask == "" || quiz.Right == quiz.Wrong || findRow(rows, quiz.Right) == nil || quiz.Wrong != "" && findRow(rows, quiz.Wrong) == nil {
+			return fmt.Errorf("the quiz of %q needs an ask, and answers that are rows of the lesson", rows[0].Ja)
+		}
+	}
 	return nil
+}
+
+func findRow(rows []Row, ja string) *Row {
+	for i := range rows {
+		if rows[i].Ja == ja {
+			return &rows[i]
+		}
+	}
+	return nil
+}
+
+// quiz is the hand-written quiz, or one built from the rows: which of the two texts has this meaning?
+func (l Lesson) quiz() Quiz {
+	if l.Quiz != nil {
+		return *l.Quiz
+	}
+	rows := l.rows()
+	last := rows[len(rows)-1]
+	if len(rows) == 1 {
+		return Quiz{Ask: fmt.Sprintf("How do you say “%s” in Japanese?", l.spokenMeaning()), Right: last.Ja}
+	}
+	return Quiz{Ask: fmt.Sprintf("Which one means: %s?", strings.TrimRight(last.English, ".!?")), Right: last.Ja, Wrong: rows[0].Ja}
 }
 
 // findPhrases returns every clear line that contains a phrase. pickBest keeps one line per phrase.

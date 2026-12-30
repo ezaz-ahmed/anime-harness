@@ -21,16 +21,20 @@ Code runs the pipeline. The LLM only makes creative choices. Dictionary facts co
 | Part | On screen | Sound |
 |---|---|---|
 | Teacher, 0-4 s | The animated teacher pops up in front of a blurred still of the scene, then points at the last part of his hook | Voice, a different hook in every clip: "Your ramen hit the floor. React in Japanese. Go!" |
-| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles. A short title above only when the teacher did not open the clip | Only the voices: Demucs removes the music and effects |
-| Board | A plain dark blue screen. One Japanese text at a time: an emoji picture, the text very large, kana and romaji, the meaning. The text zooms in when he says it, and a part of it grows each time he says that part. No paragraph of explanation: his words appear as subtitles. The teacher stands below and explains | Voice: "orei means thanks", when to use it, then "orei o iu means to say thank you" and how the two differ |
-| Slow replay | The line again, slower: Japanese with the word highlighted, English above | Only the voices, slowed |
-| Question | "Can you use "tsuyoi" in a sentence?" | Voice |
+| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. The Japanese line above the picture lights up character by character as it is heard, English subtitles below. A clip without the teacher has a short title there instead | Only the voices: Demucs removes the music and effects |
+| Board 1 | A plain dark blue screen: an emoji picture, the Japanese text very large, then small kana, romaji, and the meaning smaller than the romaji. The text zooms in when he says it, and a part of it grows each time he says that part. No paragraph of explanation: his words appear as subtitles, Japanese ones in romaji. The teacher stands below and explains | Voice: "orei. It means thanks", then when to use it |
+| Slow replay | The line again, slower, in the middle of the board: Japanese above, romaji and English below | Only the voices, slowed |
+| Board 2 | The longer text, or the casual or polite version, and how it differs | Voice |
+| Conversation | Two speech bubbles from real life, when the lesson has a `talk` | The teacher says where, two Japanese voices speak |
+| Quiz | A question and two answers from this lesson. A bar runs out for 2.2 s while he thinks, then the right answer turns green | Voice, soft ticks, the answer and why |
+
+Aim for 25 to 35 s. A simple lesson may be shorter. No picture stays the same for more than 10 s.
 
 Hooks rotate between four styles:
 
 - Challenge: "You can't say konnichiwa. Now greet me!"
 - Curiosity: "You've heard this in anime, but do you know what it means?"
-- Common mistake: "Stop using this Japanese word in the wrong situation!"
+- Common mistake: "Your coworker is going home. Don't say sayounara!"
 - Real-life scenario: "You're meeting your Japanese boss at 8 AM. What do you say?"
 
 A phrase has its own hook, `ask` in `lessons/phrases.json` or `series/<name>.json`. What comes after ` / ` is shown big while he points at it. Without one, code takes the next from a list in `internal/pipeline/ask.go`. The titles of clips without the teacher rotate through the same styles.
@@ -39,12 +43,13 @@ Everything the teacher says is shown word by word, two or three words at a time,
 
 The teacher explains the board in every clip. He opens a word clip only when it has an `ask` in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
 
-He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. The gray hoodie is only for the profile picture and is never used in a clip. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
+He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. The gray hoodie is only for the profile picture and is never used in a clip. His poses are idle, talk, point, explain, think, warn, happy, surprised and laugh. Code picks the pose from what happens: he warns in a hook about a mistake, listens during the conversation and thinks during the quiz. His mouth follows the loudness of the voice.
 
-The voice is a local TTS model (Kokoro): Fenrir (`am_fenrir`) for English, he is the teacher's voice in the whole clip, and a blend of 70% Kumo (`jm_kumo`) and 30% Alpha (`jf_alpha`) for Japanese words, which sounds like a young man.
+The voice is a local TTS model (Kokoro): Fenrir (`am_fenrir`) for English, he is the teacher's voice in the whole clip, and a blend of 70% Kumo (`jm_kumo`) and 30% Alpha (`jf_alpha`) for Japanese words, which sounds like a young man. Alpha alone is the other person in a conversation.
+
 **`phrase`**: the same parts, but it teaches a set phrase (ありがとうございます) or a full sentence (俺は伝説の鍛冶職人だ). The board shows the whole phrase, then takes it apart or compares it with a polite or casual version. Phrases come from `lessons/phrases.json`, written by hand and shared by all shows. Code finds the clearest line that contains one. They come on top of the word clips, and the teacher always opens them.
 
-What the voice says about a word comes from `lessons/notes.json`, written by hand. A word without a note gets an example sentence from the dictionary (Tatoeba, included in JMdict). Meanings still come from JMdict.
+What the voice says about a word comes from `lessons/notes.json`, written by hand. A word without a note gets an example sentence from the dictionary (Tatoeba, included in JMdict). Meanings still come from JMdict. A `talk` and a `quiz` are written by hand too. Without a `quiz`, code asks which of the two texts has the meaning of the last one. The answers are always texts of the lesson.
 
 **`word-supercut`** (about 30%): one common word in 3 to 5 scenes from different episodes, then the word card.
 
@@ -161,7 +166,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
 
 **Lesson.** Kanji, kana and meaning of a word come from JMdict. Phrases are written by hand and checked against JMdict. Romaji is generated in code. The LLM may only choose which listed meaning fits, and write the hook and the question.
 
-**Check.** Reject when: a cut lands inside a spoken word, length is outside 15 to 45 s, the word is not in the line, the caption does not match the audio after a WhisperX pass, the hook is over 8 words, or the text leaves the safe area.
+**Check.** After the render, `internal/pipeline/quality.go` measures the hook, pacing, subtitles, quiz and the video file, and writes `quality.json`. A failed check there is a warning for the review. Reject when: a cut lands inside a spoken word, length is outside 15 to 45 s, the word is not in the line, the caption does not match the audio after a WhisperX pass, the hook is over 8 words, or the text leaves the safe area.
 
 **Render.** 1080x1920, 30 fps, H.264 and AAC, about -14 LUFS. Original frame in the middle, blurred copy behind it, hook above, captions and word card below. Keep the top 14%, the bottom 35% and the right edge free of important text. Bundle one Japanese font with a license that allows video use. The emoji pictures use Noto Color Emoji from the system.
 
@@ -172,6 +177,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
       cover.jpg
       post.txt      title, description, hashtags
       lesson.json
+      quality.json  the automatic checks
 
 Plus `index.csv` with episode, time, word, format and status.
 

@@ -32,12 +32,16 @@ It works with any anime. Each episode needs:
 - a Japanese audio track (an English dub next to it is ignored)
 - English text subtitles, inside the video or as an .srt, .ass or .vtt file next to it
 
+Every clip has the same parts: a hook, the scene, what the text means, the line again slowly, a second text to compare, a short conversation if the lesson has one, and a quiz with its answer.
+
 Clips go to `export/<name>/`. There are two kinds:
 
 - **Word:** one word, then a longer text with it, and how the two differ. The texts are in `lessons/notes.json`; other words get an example sentence from the dictionary.
 - **Phrase:** a set phrase or a full sentence, taken apart or compared with its polite or casual version. The texts are in `lessons/phrases.json`. These clips come on top of `--clips`.
 
 A word is taught only once across all series. `data/<name>/taught.json` lists the words of each show; delete it to allow them again. Lines forced in by hand are always kept.
+
+Each finished clip is checked automatically: hook length, pacing, subtitle speed, time to think in the quiz, format, playback and loudness. The results are in `quality.json` and in the last column of `index.csv`.
 
 `series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in, hooks for the teacher. See `series/tempal.json`.
 

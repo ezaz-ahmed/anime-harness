@@ -193,17 +193,17 @@ func findSense(c Candidate, j judged) (ja.Sense, *ja.Entry, error) {
 // asks are the teacher's openings for a phrase without one of its own. He points at what comes after " / ".
 var asks = []string{
 	"You can't use English. / Now say this in Japanese!",
-	"You've heard this in anime. / But do you know what it means?",
-	"Stop using this Japanese phrase / in the wrong situation!",
+	"Anime characters say this a lot. / Do you know what it means?",
+	"This phrase is easy to get wrong. / Do you know when to use it?",
 	"You're in Tokyo and someone says this. / What do they mean?",
 }
 
-// titles open the clips without the teacher. {} is the meaning of the word.
+// titles open the clips without the teacher. {} is the meaning of the word, [] its romaji.
 var titles = []string{
 	"No English! Say “{}” in Japanese",
-	"Heard this in anime? What's it mean?",
-	"Don't use this Japanese word wrong!",
-	"You're in Tokyo. Say “{}”!",
+	"You hear “[]”. What does it mean?",
+	"Don't guess! What does “[]” mean?",
+	"Someone in Tokyo says “[]”. What is it?",
 }
 
 // checkAsk makes sure an opening can be spoken: "You can't say {こんにちは|こんにちは}. / Now greet me!"
@@ -233,7 +233,7 @@ func writeTexts(l *Lesson, n int) error {
 			return err
 		}
 	} else if l.Hook == "" {
-		l.Hook = strings.ReplaceAll(titles[n%len(titles)], "{}", l.spokenMeaning())
+		l.Hook = strings.NewReplacer("{}", l.spokenMeaning(), "[]", l.Romaji).Replace(titles[n%len(titles)])
 	}
 	if l.Question == "" {
 		l.Question = fmt.Sprintf("Can you use “%s” in a sentence?", l.Romaji)

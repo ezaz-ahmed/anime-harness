@@ -6,6 +6,7 @@ import (
 	"math"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"time"
 
@@ -18,16 +19,22 @@ type part struct {
 	Text  string  `json:"text"`
 	Kana  string  `json:"kana,omitempty"`
 	Pause float64 `json:"pause,omitempty"` // seconds of silence after it
+	Ticks bool    `json:"ticks,omitempty"` // a soft clock ticks in that silence
+	Other bool    `json:"other,omitempty"` // the second Japanese voice, for a conversation
 }
 
+const englishSpeed = 1.0 // of the voice model
+
 type speech struct {
-	Out   string `json:"out"`
-	Parts []part `json:"parts"`
+	Out   string  `json:"out"`
+	Parts []part  `json:"parts"`
+	Speed float64 `json:"speed"` // of the English voice
 }
 
 // spoken is what workers/speak.py writes next to each WAV.
 type spoken struct {
 	Parts  []part    `json:"parts"`
+	Speed  float64   `json:"speed"`
 	Starts []float64 `json:"starts"`
 	Words  [][]struct {
 		Text string  `json:"text"`
@@ -39,8 +46,9 @@ type spoken struct {
 // words lists the spoken words of the parts from first up to, not including, last.
 func (s spoken) words(first, last int) (out []render.Word) {
 	for i := first; i < last; i++ {
+		romaji, _ := spacedRomaji(s.Parts[i].Kana) // checked when the clip was prepared
 		for _, w := range s.Words[i] {
-			out = append(out, render.Word{Text: w.Text, At: w.At, Japanese: s.Parts[i].Kana != ""})
+			out = append(out, render.Word{Text: w.Text, At: w.At, Japanese: s.Parts[i].Kana != "", Romaji: romaji})
 		}
 	}
 	return out
@@ -97,18 +105,27 @@ func spacedRomaji(kana string) (string, error) {
 	return strings.Join(out, " "), nil
 }
 
-// cardSpeech reads the board. first holds the position of each row's first part.
+// cardSpeech reads the board: the rows, then the conversation.
+// first holds the position of each row's first part, then of the "where" and of each line of the conversation.
 func (l Lesson) cardSpeech() (parts []part, first []int) {
 	for i, r := range l.rows() {
 		first = append(first, len(parts))
-		says := r.English
-		if i == 0 {
-			says = l.spokenMeaning()
+		says := strings.TrimRight(r.English, ".") + "."
+		if i == 0 { // once is enough, the board shows that the others are meanings too
+			says = "It means, " + l.spokenMeaning() + "."
 		}
 		explain, _ := splitExplain(r.Explain)
-		parts = append(parts, part{Text: r.Ja, Kana: r.Kana, Pause: 0.3}, part{Text: "means, " + strings.TrimRight(says, ".") + ".", Pause: 0.45})
+		parts = append(parts, part{Text: r.Ja, Kana: r.Kana, Pause: 0.2}, part{Text: says, Pause: 0.3})
 		parts = append(parts, explain...)
-		parts[len(parts)-1].Pause = 0.7
+		parts[len(parts)-1].Pause = 0.35
+	}
+	if l.Talk != nil {
+		first = append(first, len(parts))
+		parts = append(parts, part{Text: l.Talk.Where, Pause: 0.3})
+		for i, r := range l.Talk.Lines {
+			first = append(first, len(parts))
+			parts = append(parts, part{Text: r.Ja, Kana: r.Kana, Other: i == 0, Pause: 0.5}) // time to read the English
+		}
 	}
 	return parts, first
 }
@@ -130,21 +147,56 @@ type act struct {
 func (j job) acts() []act {
 	c := j.clip
 	card := act{Voice: c.CardVoice, Out: c.CardFrames, Seconds: c.CardTime, Width: render.CardTeacher, Rise: true, Outfit: j.outfit, Top: render.CardTeacherTop}
-	for _, r := range c.Rows { // he points at each new row, then explains it
-		card.Keys = append(card.Keys, [2]any{r.At, "point"}, [2]any{r.At + 2.2, "talk"})
+	key := func(a *act, at float64, pose string) { a.Keys = append(a.Keys, [2]any{at, pose}) }
+	for i, r := range c.Rows { // he points at the new text, says what it means, then explains it
+		key(&card, r.At, "point")
+		key(&card, r.MeansAt, "talk")
+		if len(r.Says) > 0 && i == 0 {
+			key(&card, r.Says[0].At, "explain")
+		}
 		card.Pictures = append(card.Pictures, [2]any{r.At, r.Picture})
 	}
-	card.Keys = append(card.Keys, [2]any{c.CardTime - 0.6, "laugh"})
-	out := []act{card}
+	if len(c.Talk) > 0 { // others speak now, he listens
+		card.Pictures = append(card.Pictures, [2]any{c.TalkSays[0].At, ""})
+		key(&card, c.TalkSays[0].At, "talk")
+		key(&card, c.Talk[0].At, "idle")
+		key(&card, c.Talk[len(c.Talk)-1].At, "happy")
+	}
+	quiz := act{Voice: c.QuestionVoice, Out: c.QuizFrames, Seconds: c.QuestionTime, Width: render.CardTeacher, Outfit: j.outfit}
+	key(&quiz, 0, "talk")
+	key(&quiz, c.ThinkAt, "think")
+	key(&quiz, c.AnswerAt, "happy")
+	if len(c.WhySays) > 0 {
+		key(&quiz, c.WhySays[0].At, "talk")
+		key(&quiz, c.QuestionTime-0.7, "happy")
+	}
+	out := []act{card, quiz}
 	if c.Teacher != "" {
+		end := "point"
+		if warning.MatchString(j.lesson.Ask) {
+			end = "warn"
+		}
 		out = append(out, act{Voice: c.TeacherVoice, Out: c.TeacherFrames, Seconds: c.TeacherTime, Width: 1080, Rise: true, Outfit: j.outfit,
-			Keys: [][2]any{{0, "surprised"}, {0.6, "talk"}, {c.TeacherPointAt - 0.1, "point"}}})
+			Keys: [][2]any{{0, "surprised"}, {0.6, "talk"}, {c.TeacherPointAt - 0.1, end}}})
 	}
 	return out
 }
 
-func (l Lesson) questionSpeech() []part {
-	return []part{{Text: "Can you use"}, {Text: l.Head, Kana: l.Kana}, {Text: "in a sentence?"}}
+// warning finds openings about a mistake: "Don't say ...", "... is too casual!"
+var warning = regexp.MustCompile(`(?i)\b(don't|stop|never|too|wrong)\b`)
+
+const thinkTime = 2.2 // seconds to choose an answer, after the question was read
+
+// questionSpeech asks the quiz, waits, and answers it. The answer is part number answer.
+func (l Lesson) questionSpeech() (parts []part, answer int) {
+	q := l.quiz()
+	parts, _ = splitExplain(q.Ask)
+	last := &parts[len(parts)-1]
+	last.Pause, last.Ticks = thinkTime, true
+	answer = len(parts)
+	parts = append(parts, part{Text: q.Right, Kana: findRow(l.rows(), q.Right).Kana, Pause: 0.3})
+	why, _ := splitExplain(q.Why)
+	return append(parts, why...), answer
 }
 
 // teacherSpeech should take 3 to 4 seconds: long enough to follow, short enough to keep the viewer.
@@ -158,6 +210,9 @@ func (l Lesson) teacherSpeech() (parts []part, point int) {
 	return append(parts, end...), len(parts)
 }
 
+// wholeFrames rounds a length up to full video frames, so sound and picture end together.
+func wholeFrames(seconds float64) float64 { return math.Ceil(seconds*30-1e-6) / 30 }
+
 // addVoices speaks all texts in one run of the voice model and sets the card and question lengths.
 func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 	var todo []speech
@@ -166,15 +221,17 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		j.clip.CardVoice, j.clip.QuestionVoice = filepath.Join(j.work, "card.wav"), filepath.Join(j.work, "question.wav")
 		cardParts, _ := j.lesson.cardSpeech()
 		j.clip.CardFrames = filepath.Join(j.work, "card")
-		texts := []speech{{j.clip.CardVoice, cardParts}, {j.clip.QuestionVoice, j.lesson.questionSpeech()}}
+		j.clip.QuizFrames = filepath.Join(j.work, "quiz")
+		quizParts, _ := j.lesson.questionSpeech()
+		texts := []speech{{j.clip.CardVoice, cardParts, englishSpeed}, {j.clip.QuestionVoice, quizParts, englishSpeed}}
 		if j.lesson.Ask != "" {
 			j.clip.TeacherVoice, j.clip.TeacherFrames = filepath.Join(j.work, "teacher.wav"), filepath.Join(j.work, "teacher")
 			parts, _ := j.lesson.teacherSpeech()
-			texts = append(texts, speech{j.clip.TeacherVoice, parts})
+			texts = append(texts, speech{j.clip.TeacherVoice, parts, englishSpeed})
 		}
 		for _, s := range texts {
 			var old spoken
-			if force || !exists(s.Out) || ReadJSON(s.Out+".json", &old) != nil || !reflect.DeepEqual(old.Parts, s.Parts) || len(old.Words) != len(s.Parts) {
+			if force || !exists(s.Out) || ReadJSON(s.Out+".json", &old) != nil || old.Speed != s.Speed || !reflect.DeepEqual(old.Parts, s.Parts) || len(old.Words) != len(s.Parts) {
 				todo = append(todo, s)
 			}
 		}
@@ -198,35 +255,39 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		if err := ReadJSON(c.QuestionVoice+".json", &question); err != nil {
 			return err
 		}
-		c.CardTime, c.QuestionTime = card.Length+0.5, question.Length+0.8
+		c.CardTime, c.QuestionTime = wholeFrames(card.Length+0.2), wholeFrames(question.Length+0.9)
 		_, first := jobs[i].lesson.cardSpeech()
 		first = append(first, len(card.Parts))
 		for n := range c.Rows {
 			r, at := &c.Rows[n], first[n] // the parts of a row: the Japanese, "means, ...", the explanation
-			r.At, r.MeansAt, r.Says = card.Starts[at], card.Words[at+1][1].At, card.words(at+2, first[n+1])
+			r.At, r.MeansAt, r.Says = card.Starts[at], card.Words[at+1][0].At, card.words(at+2, first[n+1])
 		}
-		c.QuestionSays = question.words(0, len(question.Parts))
-		for n := range c.QuestionSays {
-			if c.QuestionSays[n].Japanese {
-				c.QuestionSays[n].Text = "“" + jobs[i].lesson.Romaji + "”" // easier to read than kanji
+		if len(c.Talk) > 0 {
+			talk := first[len(c.Rows):]
+			c.TalkSays = card.words(talk[0], talk[0]+1)
+			for n := range c.Talk {
+				c.Talk[n].At = card.Starts[talk[n+1]]
 			}
 		}
+		c.SplitAt = c.CardTime
+		if len(first) > len(c.Rows)+1 || len(c.Rows) > 1 { // the replay comes when the first row is explained
+			c.SplitAt = math.Floor(card.Starts[first[1]]*30) / 30
+		}
+		_, answer := jobs[i].lesson.questionSpeech()
+		c.AskSays, c.WhySays = question.words(0, answer), question.words(answer+1, len(question.Parts))
+		c.AnswerAt = question.Starts[answer]
+		c.ThinkAt = c.AnswerAt - thinkTime
 		if c.Teacher != "" {
 			var teacher spoken
 			if err := ReadJSON(c.TeacherVoice+".json", &teacher); err != nil {
 				return err
 			}
 			_, point := jobs[i].lesson.teacherSpeech()
-			c.TeacherTime, c.TeacherPointAt = math.Ceil(teacher.Length*30)/30, teacher.Starts[point] // whole frames
-			for n, p := range teacher.Parts {
-				if p.Kana != "" { // a beginner reads romaji
-					teacher.Words[n][0].Text, _ = spacedRomaji(p.Kana) // checked by checkAsk
-				}
-			}
+			c.TeacherTime, c.TeacherPointAt = wholeFrames(teacher.Length), teacher.Starts[point]
 			c.TeacherSays, c.TeacherPhrase = teacher.words(0, len(teacher.Parts)), len(teacher.words(0, point))
 		}
 		if short := 15.1 - c.Length(); short > 0 {
-			c.QuestionTime += min(short, 3) // a little more time to think of an answer
+			c.QuestionTime += wholeFrames(min(short, 3))
 		}
 	}
 	return nil

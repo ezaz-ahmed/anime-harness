@@ -25,7 +25,22 @@
   "exampleEnglish": "to say thank you",
   "explain": "“{お礼|おれい}” is the thanks itself. Add “{言う|いう}”, to say, and you express it.",
   "icon": "🎁",
-  "exampleIcon": "🙇"
+  "exampleIcon": "🙇",
+  "talk": {
+   "where": "A gift arrives in the mail.",
+   "lines": [
+    {
+     "ja": "プレゼントが届いたよ",
+     "kana": "ぷれぜんと が とどいた よ",
+     "english": "A present came!"
+    },
+    {
+     "ja": "お礼を言わなきゃ",
+     "kana": "おれい を いわなきゃ",
+     "english": "I have to say thank you."
+    }
+   ]
+  }
  },
  "作る": {
   "use": "Use it for making anything, from food to plans.",

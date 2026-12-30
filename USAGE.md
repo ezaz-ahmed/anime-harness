@@ -42,8 +42,9 @@ The clips are in `export/<name>/`. The name comes from the file: `Show - 01.mkv`
 | `cover.jpg` | the cover picture |
 | `post.txt` | title, description and hashtags to paste |
 | `lesson.json` | everything the clip says, and its `lineId` |
+| `quality.json` | the automatic checks, with what was measured |
 
-`index.csv` lists all the clips. Watch each clip before you upload it: the Japanese is written down by a machine and can be wrong. Uploading is done by hand.
+`index.csv` lists all the clips. Its last column says `ok` or which automatic check failed, so watch those clips first. A failed check does not remove a clip. Watch each clip before you upload it: the Japanese is written down by a machine and can be wrong. Uploading is done by hand.
 
 ## The long way
 
@@ -106,12 +107,28 @@ Add it to `lessons/phrases.json`. The harness looks for it in every show and use
   "rows": [
     { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "leave it to me", "explain": "A bold line for a hero.", "icon": "🦸" },
     { "ja": "任せてください", "kana": "まかせて ください", "english": "please leave it to me", "explain": "The polite way.", "icon": "💼" }
-  ]
+  ],
+  "talk": {
+    "where": "Your friend is moving house.",
+    "lines": [
+      { "ja": "荷物が重いよ", "kana": "にもつ が おもい よ", "english": "My bags are heavy." },
+      { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "Leave it to me!" }
+    ]
+  },
+  "quiz": {
+    "ask": "Your boss needs help. Which one is safe?",
+    "right": "任せてください",
+    "wrong": "俺に任せろ",
+    "why": "At work, always the polite one."
+  }
 }
 ```
 
 - The first row is the phrase, spelled as it is in the show. To find lines, look at `ja` in `data/myshow/ep01/lines.json`.
-- The other rows take it apart, or compare it with a polite or casual version. Use 2 or 3, so the clip stays under 45 seconds.
+- The other rows take it apart, or compare it with a polite or casual version. One is best: with a conversation and a quiz the clip is then about 35 seconds.
+- `talk` is a conversation of exactly two lines. Leave it out if you do not need one.
+- `quiz` ends the clip. `right` and `wrong` must be the `ja` of two rows. Leave it out and the clip asks which text has the meaning of the last row.
+- `talk` and `quiz` also work for a word in `lessons/notes.json`; there the two texts are the word and its `example`.
 - `ask` is the hook. He points at what comes after ` / `, and that part is shown big. Write Japanese in it as `{ありがとう|ありがとう}`: the Japanese voice says it and the screen shows romaji. Keep it under about 11 words, so he is done in 4 seconds. Leave it out to get one from the list.
 - `icon` is the picture on the board, any emoji. For words, it is `icon` and `exampleIcon` in `lessons/notes.json`.
 - Write Japanese inside `explain` as `{俺|おれ}`. The Japanese voice says it, and that part of the text on the board grows.

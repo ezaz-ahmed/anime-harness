@@ -54,6 +54,10 @@
     laugh: { up: -58, low: -46, brow: -26, browTilt: 18, w: 74, open: 86, smile: 20, top: 8, tilt: -6, dy: 6, ahoge: 14, blush: 1,
       R: [930, 1160, 800, 1290, -70] },
     point: { w: 46, brow: -20, browTilt: 16, smile: 18, tilt: -4, lookX: -8, lookY: -12, hand: "point", ahoge: 8, L: [150, 1180, 170, 940, -4] },
+    explain: { w: 46, brow: -10, tilt: -3, L: [170, 1200, 250, 1060, -30], R: [910, 1200, 830, 1060, 30] }, // both hands open
+    think: { up: -66, w: 26, smile: 2, top: 2, brow: -22, browTilt: 4, tilt: 6, lookX: 12, lookY: -20, hand: "point", L: [250, 1230, 430, 900, 14], blush: .4 },
+    warn: { w: 40, smile: -8, top: -10, brow: 12, browTilt: 26, tilt: 3, R: [930, 1170, 880, 960, 6], blush: .2 }, // "stop": a raised palm
+    happy: { up: -58, low: -46, w: 60, smile: 24, top: 18, brow: -20, browTilt: 14, tilt: -4, blush: 1 },
   };
   for (const k in poses) poses[k] = Object.assign({}, base, poses[k]);
 
@@ -191,8 +195,8 @@
     p.dy += Math.sin(t * 2.4) * 3; p.ahoge += Math.sin(t * 5) * 4;
     if (name == "laugh") { const b = Math.abs(Math.sin(t * 11)); p.hop -= b * 16; p.open -= b * 16 }
     if (name == "surprised") p.hop += Math.sin(t * 45) * 2;
-    if (loud > .05 && (name == "talk" || name == "point")) { p.open = 10 + loud * 50; p.w -= loud * 8; p.dy -= loud * 7; p.brow -= loud * 8 }
-    if (name != "laugh" && name != "surprised" && t % 2.7 > 2.56) { p.up = 26; p.low = 30 } // blink
+    if (loud > .05 && ["talk", "point", "explain", "warn"].includes(name)) { p.open = 10 + loud * 50; p.w -= loud * 8; p.dy -= loud * 7; p.brow -= loud * 8 }
+    if (name != "laugh" && name != "happy" && name != "surprised" && t % 2.7 > 2.56) { p.up = 26; p.low = 30 } // blink
     draw(p);
   }
   window.teacher = { draw, at, wear, poses, outfits };

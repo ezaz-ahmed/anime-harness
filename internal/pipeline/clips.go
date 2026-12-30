@@ -68,6 +68,8 @@ type Note struct {
 	Explain        string `json:"explain,omitempty"` // how the example differs from the word, see Row.Explain
 	Icon           string `json:"icon,omitempty"`    // emoji on the board
 	ExampleIcon    string `json:"exampleIcon,omitempty"`
+	Talk           *Talk  `json:"talk,omitempty"`
+	Quiz           *Quiz  `json:"quiz,omitempty"`
 }
 
 const (
@@ -406,6 +408,7 @@ func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 		Confidence: l.Confidence, Scores: c.Scores, Note: c.note, Ask: c.pick.Ask}
 	if c.phrase != nil {
 		les.Phrase, les.Meaning, les.Level = c.phrase.Rows, c.phrase.Rows[0].English, ""
+		les.Talk, les.Quiz = c.phrase.Talk, c.phrase.Quiz
 		if les.Ask = c.phrase.Ask; les.Ask == "" {
 			les.Ask = asks[n%len(asks)]
 		}
@@ -432,6 +435,9 @@ func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 	if c.pick.Hook != "" {
 		les.Hook = c.pick.Hook
 	}
+	if err := checkExtras(les.rows(), les.Talk, les.Quiz); err != nil {
+		return job{}, err
+	}
 	if err := writeTexts(&les, n); err != nil {
 		return job{}, err
 	}
@@ -441,8 +447,13 @@ func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 
 	start, end := scene(c.ep.lines, c.Index)
 	clip := render.Clip{Video: c.ep.video, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
-		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English, Question: les.Question,
-		Head: les.Head, Teacher: les.Ask}
+		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English,
+		Head: les.Head, Romaji: les.Romaji, Teacher: les.Ask}
+	if chars := l.Chars; joined(chars) == les.Japanese {
+		for _, ch := range chars {
+			clip.LineAt = append(clip.LineAt, ch.Start)
+		}
+	}
 	for i, row := range les.rows() {
 		r, err := spacedRomaji(row.Kana)
 		if err != nil {
@@ -451,11 +462,29 @@ func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 		if i == 0 {
 			row.English = les.spokenMeaning()
 		}
-		sound := []string{row.shownKana(), "  " + r}
-		if row.Ja == row.shownKana() {
-			sound = render.EnglishPieces(r)
+		kana := row.shownKana()
+		if row.Ja == kana {
+			kana = ""
 		}
-		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Sound: sound, English: row.English, Picture: row.Icon})
+		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Kana: kana, Romaji: r, English: row.English, Picture: row.Icon})
+	}
+	bubble := func(r Row) render.Row { // its kana is checked by checkExtras
+		romaji, _ := spacedRomaji(r.Kana)
+		return render.Row{Ja: pieces(t.Splitter.Split(r.Ja)), Romaji: romaji, English: r.English}
+	}
+	if les.Talk != nil {
+		for _, r := range les.Talk.Lines {
+			clip.Talk = append(clip.Talk, bubble(r))
+		}
+	}
+	quiz := les.quiz()
+	clip.Options = []render.Row{bubble(*findRow(les.rows(), quiz.Right))}
+	if quiz.Wrong != "" {
+		clip.Options = append(clip.Options, bubble(*findRow(les.rows(), quiz.Wrong)))
+		if n%2 == 1 { // the right answer is not always the first one
+			slices.Reverse(clip.Options)
+			clip.Right = 1
+		}
 	}
 	for _, o := range c.ep.lines {
 		if o.End > start+0.1 && o.Start < end-0.1 {
@@ -467,6 +496,15 @@ func (c choice) prepare(t Tools, dir, folder string, n int) (job, error) {
 		}
 	}
 	return job{lesson: les, clip: clip, folder: folder, work: work, audio: c.ep.audio}, nil
+}
+
+// joined is the text of the timed characters. It differs from the line when series.Fix changed the line.
+func joined(chars []Char) string {
+	var b strings.Builder
+	for _, c := range chars {
+		b.WriteString(c.Word)
+	}
+	return b.String()
 }
 
 // renderAll runs a small worker pool: three goroutines take jobs from one channel until it is empty.
@@ -501,11 +539,11 @@ func renderAll(ctx context.Context, jobs []job, force bool) ([]string, error) {
 func writeIndex(jobs []job, status []string, exportDir string) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
-	w.Write([]string{"clip", "episode", "time", "word", "romaji", "meaning", "japanese", "english", "format", "whisper_confidence", "status"})
+	w.Write([]string{"clip", "episode", "time", "word", "romaji", "meaning", "japanese", "english", "format", "whisper_confidence", "status", "quality"})
 	for i, j := range jobs {
 		at := time.Duration(j.clip.LineStart) * time.Second
 		w.Write([]string{filepath.Base(j.folder), strings.Split(j.lesson.LineID, "-")[0], at.String(), j.lesson.Head, j.lesson.Romaji, j.lesson.Meaning,
-			j.lesson.Japanese, j.lesson.English, j.lesson.format(), strconv.FormatFloat(j.lesson.Confidence, 'f', 2, 64), status[i]})
+			j.lesson.Japanese, j.lesson.English, j.lesson.format(), strconv.FormatFloat(j.lesson.Confidence, 'f', 2, 64), status[i], j.qualityNote()})
 	}
 	w.Flush()
 	if err := os.MkdirAll(exportDir, 0o755); err != nil {
@@ -539,6 +577,7 @@ func (j job) render(ctx context.Context, force bool) error {
 	}
 	defer os.RemoveAll(j.clip.CardFrames) // about 100 MB per clip
 	defer os.RemoveAll(j.clip.TeacherFrames)
+	defer os.RemoveAll(j.clip.QuizFrames)
 	if err := WriteJSON(acts, j.acts()); err != nil {
 		return err
 	}
@@ -562,7 +601,10 @@ func (j job) render(ctx context.Context, force bool) error {
 	if err := os.WriteFile(filepath.Join(j.folder, "post.txt"), []byte(j.lesson.post()), 0o644); err != nil {
 		return err
 	}
-	return WriteJSON(filepath.Join(j.folder, "lesson.json"), j.lesson)
+	if err := WriteJSON(filepath.Join(j.folder, "lesson.json"), j.lesson); err != nil {
+		return err
+	}
+	return j.saveQuality(ctx, out)
 }
 
 func (l Lesson) post() string {
@@ -589,6 +631,14 @@ func (l Lesson) post() string {
 		fmt.Fprintf(&lesson, "%s (%s) = %s\n", r.Ja, sound, r.English)
 		if explain != "" {
 			fmt.Fprintln(&lesson, explain)
+		}
+		fmt.Fprintln(&lesson)
+	}
+	if l.Talk != nil {
+		fmt.Fprintln(&lesson, l.Talk.Where)
+		for _, r := range l.Talk.Lines {
+			romaji, _ := spacedRomaji(r.Kana)
+			fmt.Fprintf(&lesson, "%s (%s) = %s\n", r.Ja, romaji, r.English)
 		}
 		fmt.Fprintln(&lesson)
 	}
