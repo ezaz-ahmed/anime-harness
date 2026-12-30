@@ -20,12 +20,19 @@ Code runs the pipeline. The LLM only makes creative choices. Dictionary facts co
 
 | Part | On screen | Sound |
 |---|---|---|
+| Teacher, 0-4 s | The animated teacher pops up in front of a blurred still of the scene, then points at the phrase | Voice: "Want to know how Japanese people say 'I'd like to thank you'?" |
 | Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles, short title above | Original |
-| Word card | Frozen frame: kanji, kana, romaji, meaning, then a short example | Voice: "tsuyoi means strong", when to use it, an example |
+| Board | The picture is hidden. One Japanese text at a time, very large, with kana and romaji, meaning and one sentence of explanation. From the second text on, the first stays small at the top to compare. The teacher stands below and explains | Voice: "orei means thanks", when to use it, then "orei o iu means to say thank you" and how the two differ |
 | Slow replay | The line again, slower: Japanese with the word highlighted, English above | Original, slowed |
 | Question | "Can you use "tsuyoi" in a sentence?" | Voice |
 
-The voice is a local TTS model (Kokoro): an English voice, and a Japanese voice for Japanese words.
+The teacher explains the board in every clip. He opens a word clip only when it has a `teacher` phrase in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
+
+He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and a yellow hoodie. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
+
+The voice is a local TTS model (Kokoro): Fenrir (`am_fenrir`) for English, he is the teacher's voice in the whole clip, and a blend of 70% Kumo (`jm_kumo`) and 30% Alpha (`jf_alpha`) for Japanese words, which sounds like a young man.
+**`phrase`**: the same parts, but it teaches a set phrase (ありがとうございます) or a full sentence (俺は伝説の鍛冶職人だ). The board shows the whole phrase, then takes it apart or compares it with a polite or casual version. Phrases come from `lessons/phrases.json`, written by hand and shared by all shows. Code finds the clearest line that contains one. They come on top of the word clips, and the teacher always opens them.
+
 What the voice says about a word comes from `lessons/notes.json`, written by hand. A word without a note gets an example sentence from the dictionary (Tatoeba, included in JMdict). Meanings still come from JMdict.
 
 **`word-supercut`** (about 30%): one common word in 3 to 5 scenes from different episodes, then the word card.
@@ -38,8 +45,9 @@ Length 15 to 45 s.
 - SQLite for state (`modernc.org/sqlite`, no CGO)
 - `kagome` for splitting Japanese into words with readings
 - JMdict for meanings. Record its attribution in `licenses.md` and in the clip description.
-- Python only in `workers/` for WhisperX (alignment and missing subtitles) and Kokoro (voice-over)
-- FFmpeg for everything visual. Captions and cards are ASS subtitles rendered by libass.
+- Python only in `workers/` for WhisperX (alignment and missing subtitles), Kokoro (voice-over) and the teacher's frames
+- Playwright with headless Chromium, only to turn the teacher SVG into PNG frames
+- FFmpeg for everything else visual. Captions and cards are ASS subtitles rendered by libass.
 - LLM through an OpenAI-compatible endpoint set in `.env`, served by Ollama on this machine.
 - No Node, no Remotion.
 
@@ -79,6 +87,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
     harness <video-or-folder>              every possible clip, in one step
     harness ingest  <season-folder> --series <name>
     harness run     --series <name> --clips 50
+    harness run     --series <name> --only ep01-0310,ep07-0109   just these clips
     harness review  --series <name>        opens a local page
     harness export  --series <name>
     harness status  --series <name>
@@ -96,8 +105,11 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
     internal/review/    local web page
     workers/align.py    Japanese text and timing
     workers/speak.py    voice-over
-    lessons/notes.json  how to use each word, with an example
-    series/<name>.json  names of characters, skip ranges, style
+    workers/teacher.py  frames of the animated teacher
+    assets/teacher/     the teacher SVG
+    lessons/notes.json  how to use each word, with an example and how they differ
+    lessons/phrases.json  set phrases and full sentences
+    series/<name>.json  names of characters, skip ranges, style, teacher phrases
     data/<name>/ep01/   all outputs for one episode
     export/<name>/      finished clips
     eval/ratings.csv
@@ -134,7 +146,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
 
 **Select.** Rank across the season. At most 4 clips per episode, no target word twice, no two clips from the same scene, no major ending spoilers. Build supercuts from the word index of all episodes.
 
-**Lesson.** Kanji, kana and meaning come from JMdict. Romaji is generated in code. The LLM may only choose which listed meaning fits, and write the hook and the question.
+**Lesson.** Kanji, kana and meaning of a word come from JMdict. Phrases are written by hand and checked against JMdict. Romaji is generated in code. The LLM may only choose which listed meaning fits, and write the hook and the question.
 
 **Check.** Reject when: a cut lands inside a spoken word, length is outside 15 to 45 s, the word is not in the line, the caption does not match the audio after a WhisperX pass, the hook is over 8 words, or the text leaves the safe area.
 

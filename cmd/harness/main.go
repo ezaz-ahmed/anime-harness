@@ -21,7 +21,8 @@ const usage = `usage:
 
 the same in two steps:
   anime-harness ingest <video or folder> --series <name> [--force]
-  anime-harness run --series <name> [--clips 50] [--force]`
+  anime-harness run --series <name> [--clips 50] [--only <lineId,lineId>] [--force]
+        --only makes just those clips`
 
 // The name becomes a folder and part of an FFmpeg filter.
 var plainName = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
@@ -51,7 +52,8 @@ func run(ctx context.Context, args []string) error {
 	}
 	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	series := fs.String("series", "", "short name of the show")
-	clips := fs.Int("clips", most, "most clips to make, 0 for all")
+	clips := fs.Int("clips", most, "most word clips to make, 0 for all")
+	only := fs.String("only", "", "make just the clips of these line IDs")
 	force := fs.Bool("force", false, "redo finished steps")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -84,7 +86,7 @@ func run(ctx context.Context, args []string) error {
 			return err
 		}
 	}
-	if err := pipeline.Run(ctx, *series, *clips, *force); err != nil {
+	if err := pipeline.Run(ctx, *series, *clips, *only, *force); err != nil {
 		return err
 	}
 	out, err := filepath.Abs(filepath.Join("export", *series))

@@ -1,6 +1,6 @@
 # How to use the harness
 
-It turns one season of any anime into short vertical clips. Each clip teaches one Japanese word. Everything runs on your own PC.
+It turns one season of any anime into short vertical clips. Each clip teaches one Japanese word or phrase. Everything runs on your own PC.
 
 First time on a new PC? Do the "Set up" part of [README.md](README.md) first.
 
@@ -58,7 +58,22 @@ In the rest of this page, `myshow` is the name of your show.
 
 ## Fix or change clips
 
-**Change what the voice says about a word:** edit `lessons/notes.json`. The notes are shared by all shows.
+**Change the lesson of a word:** edit `lessons/notes.json`. The notes are shared by all shows.
+
+```json
+"お礼": {
+  "use": "Use it for the thanks you give someone who was kind to you.",
+  "example": "お礼を言う",
+  "exampleKana": "おれい を いう",
+  "exampleEnglish": "to say thank you",
+  "explain": "“{お礼|おれい}” is the thanks itself. Add “{言う|いう}”, to say, and you express it."
+}
+```
+
+- `explain` says how the example differs from the word.
+- Write Japanese inside `explain` as `{kanji|kana}`, so the Japanese voice says it.
+- In `exampleKana`, put spaces between words, and write the particles は and へ as they sound: `わ`, `え`. The screen shows them correctly.
+- Keep `use` and `explain` under about 75 letters, or the text gets small.
 
 **Change the choices for one show:** create or edit `series/myshow.json`. Every part is optional:
 
@@ -67,20 +82,58 @@ In the rest of this page, `myshow` is the name of your show.
   "skip": ["ep06-0169"],
   "fix": [["wrong Japanese", "right Japanese"]],
   "clips": {
-    "ep01-0003": { "word": "きっと", "hook": "The scariest enemy isn't a monster" }
+    "ep01-0003": { "word": "きっと", "hook": "The scariest enemy isn't a monster" },
+    "ep01-0310": { "word": "お礼", "teacher": "I'd like to thank you" }
   }
 }
 ```
 
 - `skip`: lines that must not be used. Find a clip's `lineId` in its `lesson.json`.
 - `fix`: words that are always misheard in this show.
-- `clips`: lines to use for sure, with the word to teach and your own title (8 words at most).
+- `clips`: lines to use for sure, with the word to teach and your own title (8 words at most). Add `teacher` to open the clip with the animated teacher.
 
-Then use the same command again. Only the clips that changed are made again.
+Then use the same command again, or make just one clip as shown below. Only the clips that changed are made again.
 
 If you added a `skip` or a `clips` line, the clip numbers can move and old folders stay behind. Delete `export/myshow/` first, and all clips are made again. Copy out anything you want to keep before that.
 
+## Teach a phrase or a full sentence
+
+Add it to `lessons/phrases.json`. The harness looks for it in every show and uses the clearest line that contains it.
+
+```json
+{
+  "teacher": "leave it to me",
+  "rows": [
+    { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "leave it to me", "explain": "A bold line for a hero." },
+    { "ja": "任せてください", "kana": "まかせて ください", "english": "please leave it to me", "explain": "The polite way." }
+  ]
+}
+```
+
+- The first row is the phrase, spelled as it is in the show. To find lines, look at `ja` in `data/myshow/ep01/lines.json`.
+- The other rows take it apart, or compare it with a polite or casual version. Use 2 or 3, so the clip stays under 45 seconds.
+- Nothing checks the meanings here, so look them up in a dictionary.
+- These clips come on top of `--clips`.
+
+## Add the teacher to the start of a word clip
+
+He explains the board in every clip, and he always opens phrase clips. In a word clip you can also let him open it. He appears in the first 4 seconds and asks "Want to know how Japanese people say ...?". Then the clip goes on as usual.
+
+1. Find the clip's `lineId` and `head` (the word) in its `lesson.json`.
+2. In `series/myshow.json`, under `clips`, add that line with the word and a `teacher` phrase, as in the example above. Use the English of the line, about 5 words, so he is done in 4 seconds. Do not write "Want to know how Japanese people say", he adds that himself.
+3. Make just that clip:
+
+```sh
+./anime-harness run --series myshow --only ep01-0310
+```
+
+For more clips, put commas between them: `--only ep01-0310,ep07-0109`. `--only` leaves the other clips, `index.csv` and the list of taught words as they are. The show must be ingested first.
+
+To see his expressions, open `assets/teacher/teacher.svg` in a browser.
+
 ## Good to know
+
+- A new voice or speed in `workers/speak.py` or a new drawing of the teacher does not remake finished clips. Delete `export/myshow/` and the `clips` folders in `data/myshow/ep*/`, then run again.
 
 - A word is taught only once across all shows. To allow a show's words again, delete `data/myshow/taught.json`.
 - Do not delete `data/`. It holds the dictionary, the written-down episodes and the list of taught words.
@@ -97,6 +150,8 @@ If you added a `skip` or a `clips` line, the clip numbers can move and old folde
 | `no Japanese audio track` | This file only has a dub, find another version |
 | `no episode number in the file name` | Rename the file, for example `Show - 01.mkv` |
 | `already holds ...` | Another video already has this name, add `--series` with a new one |
+| `line ... is not among the selected clips` | Add the line under `clips` in `series/myshow.json`, and check that `word` is the `head` in `lesson.json` |
+| `Executable doesn't exist` in a `job.log` | Run `workers/.venv/bin/playwright install chromium-headless-shell` |
 | very few clips | The subtitles may not match the sound. Try another subtitle file and add `--force` |
 
 Other errors name a log file, usually `data/myshow/ep01/job.log`. The reason is at the end of it.

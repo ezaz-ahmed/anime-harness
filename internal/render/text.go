@@ -7,14 +7,35 @@ import (
 
 // The part of the 1080x1920 screen that apps do not cover: x 120-960, y 269-1248.
 const (
-	textWidth = 840
-	hookTop   = 275
-	hookBox   = 150
-	frameTop  = 430
-	frameEnd  = 1038
-	capTop    = 1050
-	capBox    = 190
+	textWidth  = 840
+	hookTop    = 275
+	hookBox    = 150
+	phraseTop  = 405 // the teacher's phrase, under his question
+	phraseBox  = 110
+	teacherTop = 440
+
+	// The board with the lesson. The teacher stands below it.
+	boardTop     = 255
+	boardEnd     = 1060
+	recapTop     = 270 // the first row, small, while a later one is explained
+	recapBox     = 80
+	rowTop       = 355
+	rowBox       = 215
+	soundTop     = 622
+	soundBox     = 115
+	englishTop   = 752
+	englishBox   = 130
+	explainTop   = 893
+	explainBox   = 155
+	cardTeachTop = 1010
+	frameTop     = 430
+	frameEnd     = 1038
+	capTop       = 1050
+	capBox       = 190
 )
+
+// CardTeacher is how wide the teacher is while he explains the board.
+const CardTeacher = 756
 
 // notoEm: libass font size counts line height; for Noto Sans JP a letter is size/1.448 wide.
 const notoEm = 1.448

@@ -2,7 +2,7 @@
 
 A local tool that turns a full anime season into 40-50 short vertical clips that teach Japanese.
 
-It reads the subtitles, picks the most memorable lines, and adds a hook, captions and a word card with the reading and meaning. Everything runs on my own PC (RTX 3050, 6 GB) with small local models, using Go, FFmpeg, WhisperX and Qwen, with no paid APIs.
+It reads the subtitles, picks the most memorable lines, and adds a hook, captions and a short lesson. An animated teacher explains the word or phrase on a board. Everything runs on my own PC (RTX 3050, 6 GB) with small local models, using Go, FFmpeg, WhisperX, Kokoro and Qwen, with no paid APIs.
 
 I review each clip, and the approved ones are exported ready to upload to Facebook Reels, YouTube Shorts and TikTok.
 
@@ -11,7 +11,7 @@ I review each clip, and the approved ones are exported ready to upload to Facebo
     mkdir -p data/dict
     curl -fL -o data/dict/JMdict_e_examp.gz http://ftp.edrdg.org/pub/Nihongo/JMdict_e_examp.gz
     for n in 5 4; do curl -fL -o data/dict/n$n.csv https://raw.githubusercontent.com/elzup/jlpt-word-list/master/src/n$n.csv; done
-    (cd workers && uv sync)
+    (cd workers && uv sync && .venv/bin/playwright install chromium-headless-shell)
     ollama pull qwen3.5:4b
     go build -o anime-harness ./cmd/harness
 
@@ -21,6 +21,7 @@ FFmpeg must be on the PATH or in `bin/` (`bin/ffmpeg` and `bin/ffprobe`).
 
     ./anime-harness "path/to/epi1.mp4"        every possible clip from one episode
     ./anime-harness "path/to/season folder"   the same for a season
+    ./anime-harness run --series myshow --only ep01-0310,ep07-0109    just these clips
 
 Step-by-step guide: [USAGE.md](USAGE.md).
 
@@ -30,10 +31,19 @@ It works with any anime. Each episode needs:
 - a Japanese audio track (an English dub next to it is ignored)
 - English text subtitles, inside the video or as an .srt, .ass or .vtt file next to it
 
-Clips go to `export/<name>/`. What the voice says about each word is in `lessons/notes.json`; other words get an example sentence from the dictionary.
+Clips go to `export/<name>/`. There are two kinds:
+
+- **Word:** one word, then a longer text with it, and how the two differ. The texts are in `lessons/notes.json`; other words get an example sentence from the dictionary.
+- **Phrase:** a set phrase or a full sentence, taken apart or compared with its polite or casual version. The texts are in `lessons/phrases.json`. These clips come on top of `--clips`.
 
 A word is taught only once across all series. `data/<name>/taught.json` lists the words of each show; delete it to allow them again. Lines forced in by hand are always kept.
 
-`series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in. See `series/tempal.json`.
+`series/<name>.json` is optional. It holds hand-made choices for one show: lines to skip, words Whisper mishears, lines to force in, phrases for the teacher. See `series/tempal.json`.
+
+## The teacher
+
+He explains the board in every clip. He also opens every phrase clip, and each word clip with a `teacher` phrase in `series/<name>.json`, by asking "Want to know how Japanese people say ...?" in the first 4 seconds.
+
+He is one file, `assets/teacher/teacher.svg`. Open it in a browser to see all his expressions. `workers/teacher.py` draws his frames, and his voice is Kokoro's Fenrir, with a young male blend for Japanese. Voices and speed are set in `workers/speak.py`.
 
 The full spec is in [CLAUDE.md](CLAUDE.md). `legacy/` holds the old Svelte movie app that used to live in this repo.

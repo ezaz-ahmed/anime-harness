@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="teacher" viewBox="0 -80 1080 1480" role="img" aria-label="Anime teacher with messy black hair, teal eyes and a yellow hoodie">
+<!-- Rig: teacher.draw(pose) sets one pose, teacher.at(keys, t, mouth) blends poses over time. Opened alone, it plays every expression. -->
+<defs>
+  <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04343f"/><stop offset=".5" stop-color="#0a9aa0"/><stop offset="1" stop-color="#7df5d6"/></linearGradient>
+  <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2c3f"/><stop offset="1" stop-color="#12121b"/></linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc93a"/><stop offset="1" stop-color="#ffc93a"/></linearGradient>
+  <clipPath id="faceClip"><path id="faceP" d="M348 470C346 600 372 668 436 722C478 756 512 776 540 776C568 776 602 756 644 722C708 668 734 600 732 470C730 330 640 270 540 270C440 270 350 330 348 470Z"/></clipPath>
+  <clipPath id="eyeL"><path id="eyeLc"/></clipPath><clipPath id="eyeR"><path id="eyeRc"/></clipPath><clipPath id="mouthC"><path id="mouthCp"/></clipPath>
+  <path id="fringe" d="M318 612Q288 470 330 380Q384 236 540 232Q700 238 752 380Q790 480 762 612Q754 560 736 522Q728 470 708 432Q708 482 688 522Q672 456 632 414Q636 470 612 512Q588 446 544 412Q556 478 530 530Q496 480 486 416Q472 470 424 518Q424 462 432 420Q404 482 362 516Q346 560 318 612Z"/>
+</defs>
+<style>
+  .o{stroke:#2a1720;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+  .l{fill:none;stroke:#2a1720;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+  .f{fill:none;stroke:#c47d0c;stroke-width:7;stroke-linecap:round}
+  .n{fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<g id="all">
+  <g id="body">
+    <path class="o" fill="#d98d12" d="M352 862Q372 748 540 752Q708 748 728 862Q700 940 540 948Q380 940 352 862Z"/>
+    <path class="o" fill="url(#hood)" d="M268 1010Q290 912 420 880L660 880Q790 912 812 1010L836 1440L244 1440Z"/>
+    <path fill="#eda51c" d="M690 890Q790 920 809 1010L832 1440L742 1440Q770 1160 690 890Z"/>
+    <path class="o" fill="#f6bd98" d="M480 720L480 850Q506 902 540 906Q574 902 600 850L600 720Z"/>
+    <path fill="#dd8f72" d="M480 745Q540 810 600 745L600 800Q540 846 480 796Z"/>
+    <path class="o" fill="#fff6ea" d="M462 846Q500 926 540 932Q580 926 618 846L634 872Q596 960 540 966Q484 960 446 872Z"/>
+    <path class="o" fill="url(#hood)" d="M392 842Q360 890 398 936Q450 996 536 1012Q470 940 466 846Q430 826 392 842Z"/>
+    <path class="o" fill="#ffc93a" d="M688 842Q720 890 682 936Q630 996 544 1012Q610 940 614 846Q650 826 688 842Z"/>
+    <path class="f" d="M300 1180Q330 1210 322 1270M784 1170Q750 1210 760 1270"/>
+    <g id="strings"><path class="n" stroke="#2a1720" stroke-width="19" d="M474 976Q466 1040 476 1096M606 976Q616 1036 604 1078"/><path class="n" stroke="#fff6ea" stroke-width="9" d="M474 976Q466 1040 476 1096M606 976Q616 1036 604 1078"/></g>
+    <circle class="o" cx="540" cy="1212" r="92" fill="#fff6ea"/>
+    <path id="kana" fill="#2a1720" d="M572.7 1188.2 556.2 1184.3C556.0 1186.3 555.5 1189.7 555.0 1192.4H552.5C545.9 1192.4 538.8 1193.3 532.4 1194.8L533.3 1182.5C549.9 1181.8 568.1 1180.2 581.3 1177.8L581.2 1162.1C566.3 1165.6 551.7 1167.3 535.2 1168.0L536.5 1160.6C537.1 1158.5 537.6 1156.1 538.4 1153.4L520.9 1153.0C521.0 1155.3 520.7 1158.5 520.6 1161.1L519.8 1168.4H514.4C506.1 1168.4 494.2 1167.3 489.5 1166.5L489.9 1182.2C496.2 1182.5 506.8 1183.0 513.8 1183.0H518.1C517.6 1188.6 517.2 1194.3 516.9 1200.1C498.0 1209.0 483.6 1227.2 483.6 1244.6C483.6 1258.3 492.0 1264.2 501.9 1264.2C509.1 1264.2 516.3 1262.1 522.9 1258.8L524.6 1264.4L540.2 1259.6C539.1 1256.4 538.0 1253.0 537.1 1249.6C547.4 1241.1 558.2 1226.9 565.5 1208.5C574.8 1212.1 579.6 1219.3 579.6 1227.4C579.6 1240.7 569.0 1253.9 542.9 1256.8L551.8 1271.0C585.1 1266.0 596.4 1247.5 596.4 1228.2C596.4 1212.5 585.9 1200.2 570.2 1195.1ZM550.5 1206.2C545.9 1217.1 539.9 1225.3 533.3 1231.9C532.4 1225.1 531.8 1217.8 531.8 1209.6V1209.2C537.1 1207.5 543.3 1206.3 550.5 1206.2ZM519.4 1243.3C514.5 1246.1 509.6 1247.7 505.8 1247.7C501.5 1247.7 499.6 1245.4 499.6 1241.1C499.6 1233.4 506.4 1223.1 516.5 1216.2C516.8 1225.5 517.9 1234.9 519.4 1243.3Z"/>
+  </g>
+  <g id="armR"></g>
+  <g id="head">
+    <path class="o" fill="#1b1b28" d="M330 640L304 566L262 594Q276 520 266 476L214 480Q262 420 278 350L236 336Q310 290 344 236L326 180Q400 206 448 184L462 124Q516 172 566 172L632 122Q624 170 656 190L742 172Q712 216 738 246L820 262Q790 304 804 350L866 384Q816 420 816 474L856 532Q812 526 802 566L798 628L758 604L748 656Z"/>
+    <g id="ahoge"><path class="o" fill="#1b1b28" d="M522 190Q500 110 548 58Q584 24 634 44Q588 60 578 100Q570 140 574 190Z"/></g>
+    <path class="o" fill="#fbcba8" d="M352 520Q312 498 312 550Q316 616 364 622Z"/><path class="o" fill="#f3b592" d="M728 520Q768 498 768 550Q764 616 716 622Z"/>
+    <path class="l" stroke-width="4" d="M330 540Q342 552 338 580M750 540Q738 552 742 580"/>
+    <use href="#faceP" fill="#ffd8b8" class="o"/>
+    <g clip-path="url(#faceClip)">
+      <use href="#fringe" y="22" fill="#eda98a"/>
+      <path fill="#f3b592" d="M740 520Q720 670 560 780L740 780Z" opacity=".55"/>
+      <g id="blush"><ellipse cx="406" cy="652" rx="40" ry="19" fill="#ff8f86" opacity=".6"/><ellipse cx="674" cy="652" rx="40" ry="19" fill="#ff8f86" opacity=".6"/><path class="n" stroke="#e2645f" stroke-width="4" d="M390 658l8-14M406 659l8-14M660 658l8-14M676 659l8-14"/></g>
+    </g>
+    <path class="n" stroke="#b9674f" stroke-width="6" d="M546 612Q556 626 540 632"/>
+    <g id="eyes"></g>
+    <g id="mouth"></g>
+    <use href="#fringe" fill="#1b1b28"/><path class="l" d="M330 380Q288 470 318 612Q346 560 362 516Q404 482 432 420Q424 462 424 518Q472 470 486 416Q496 480 530 530Q556 478 544 412Q588 446 612 512Q636 470 632 414Q672 456 688 522Q708 482 708 432Q728 470 736 522Q754 560 762 612Q790 480 752 380" stroke-dasharray="none"/>
+    <path fill="#454b70" d="M356 372Q376 322 420 296L408 340L446 300L440 352L484 290L486 344L520 300Q524 326 516 356L560 296L572 348L598 296L612 346L632 306Q690 330 716 376L684 356L682 392L650 350L640 388L606 362L584 396L556 362L530 400L502 360L476 396L458 362L424 398L418 364L384 404L386 362Z"/><path class="n" stroke="#34385a" stroke-width="6" d="M404 262Q440 214 500 206M590 206Q660 212 704 264M306 430Q300 380 326 336M784 430Q788 380 764 336"/>
+    <path class="n" stroke="#3b3e59" stroke-width="5" d="M486 416Q478 386 490 356M544 412Q534 386 540 364M632 414Q622 384 606 370M432 420Q428 398 440 376M708 432Q700 396 682 378M336 520Q330 460 346 410M748 520Q750 460 736 410"/>
+    <g id="brows"></g>
+    <g id="sweat"><path class="o" stroke-width="5" fill="#a9ecff" d="M776 420Q812 476 784 496Q752 500 756 466Q760 446 776 420Z"/></g>
+  </g>
+  <g id="armL"></g>
+  <g id="shock"><path class="n" stroke="#2a1720" stroke-width="30" d="M196 300L130 250M176 420L92 408M250 190L212 116M884 300L950 250M904 420L988 408M830 190L868 116"/><path class="n" stroke="#ffd73c" stroke-width="16" d="M196 300L130 250M176 420L92 408M250 190L212 116M884 300L950 250M904 420L988 408M830 190L868 116"/></g>
+</g>
+<script><![CDATA[
+(function () {
+  const $ = id => document.getElementById(id), put = (id, html) => { $(id).innerHTML = html };
+  // up/low: eyelid curves. iris: size. look: [x, y]. brow: height, tilt. mouth: width, open, smile, top.
+  // L/R: elbow x, y, wrist x, y, hand angle (L is on the left of the screen). dy, tilt: head. hop: whole body. ahoge: hair angle.
+  const base = { up: -74, low: 50, iris: 1, lookX: 0, lookY: 0, brow: -4, browTilt: 14, w: 46, open: 0, smile: 14, top: 12,
+    L: [196, 1220, 250, 1440, 180], R: [884, 1220, 830, 1440, 180], hand: "open", dy: 0, tilt: 0, hop: 0, ahoge: 0, blush: .55, sweat: 0, shock: 0 };
+  const poses = {
+    idle: {},
+    talk: { w: 44, brow: -6, tilt: 2, R: [900, 1200, 838, 1030, 24] },
+    surprised: { up: -104, low: 70, iris: .66, brow: -46, browTilt: 20, w: 30, open: 64, smile: 0, top: -30, dy: -18, hop: -26, ahoge: -30, sweat: 1, shock: 1, blush: .2,
+      L: [170, 1190, 190, 1010, -16], R: [910, 1190, 890, 1010, 16] },
+    laugh: { up: -58, low: -46, brow: -26, browTilt: 18, w: 74, open: 86, smile: 20, top: 8, tilt: -6, dy: 6, ahoge: 14, blush: 1,
+      R: [930, 1160, 800, 1290, -70] },
+    point: { w: 46, brow: -20, browTilt: 16, smile: 18, tilt: -4, lookX: -8, lookY: -12, hand: "point", ahoge: 8, L: [150, 1180, 170, 940, -4] },
+  };
+  for (const k in poses) poses[k] = Object.assign({}, base, poses[k]);
+
+  function eye(side, p) { // side -1 is the left of the screen; the outer corner is on that side
+    const x = v => (v * side).toFixed(1), id = side < 0 ? "eyeL" : "eyeR", u = p.up, l = p.low;
+    const shape = `M${x(-52)} 4C${x(-38)} ${u} ${x(34)} ${u} ${x(56)} 0C${x(38)} ${l} ${x(-30)} ${l} ${x(-52)} 4Z`;
+    $(id + "c").setAttribute("d", shape);
+    const open = l - u > 40, r = p.iris;
+    return `<g transform="translate(${540 + side * 92} 566)">` + (open ? `<path d="${shape}" fill="#fff"/><g clip-path="url(#${id})">
+      <path d="M-70 ${u * .75}h140v20q-70 14-140 0z" fill="#c9d3e6"/>
+      <g transform="translate(${p.lookX} ${p.lookY - 6}) scale(${r})"><ellipse rx="37" ry="45" fill="url(#iris)" stroke="#04252e" stroke-width="6"/><ellipse cy="-2" rx="15" ry="20" fill="#041a21"/>
+      <path d="M-24 18Q0 42 24 18Q14 36 0 38Q-14 36-24 18Z" fill="#d2fff0"/><ellipse cx="-14" cy="-19" rx="12" ry="14" fill="#fff"/><circle cx="15" cy="13" r="6.5" fill="#fff"/></g></g>
+      <path class="n" stroke="#8a4a40" stroke-width="4" d="M${x(-22)} ${l * .72}Q${x(6)} ${l * .84} ${x(34)} ${l * .55}"/>` : "") +
+      `<path fill="#1a1018" d="M${x(-58)} 8C${x(-40)} ${u - 6} ${x(34)} ${u - 6} ${x(56)} 4L${x(72)} -8L${x(64)} -16C${x(40)} ${u - 24} ${x(-44)} ${u - 20} ${x(-58)} 8Z"/></g>`;
+  }
+  function mouth(p) {
+    const { w, smile: s, top: t } = p, o = Math.max(0, p.open);
+    if (o < 5) return `<path class="l" stroke-width="7" d="M${-w} ${-s}C${-w * .5} ${t} ${w * .5} ${t} ${w} ${-s}"/>`;
+    const d = `M${-w} ${-s}C${-w * .5} ${t} ${w * .5} ${t} ${w} ${-s}C${w * .8} ${t + o * 1.25} ${-w * .8} ${t + o * 1.25} ${-w} ${-s}Z`;
+    $("mouthCp").setAttribute("d", d);
+    return `<path d="${d}" fill="#7a1a2b"/><g clip-path="url(#mouthC)"><ellipse cy="${t + o}" rx="${w * .7}" ry="${o * .42}" fill="#ff7f86"/>` +
+      (t > 0 ? `<path d="M${-w} ${-s - 20}H${w}V${t * .6 + Math.min(12, o * .2)}H${-w}Z" fill="#fff"/>` : "") + `</g><path d="${d}" class="l"/>`;
+  }
+  const lines = (d, wide, color) => `<path class="n" d="${d}" stroke="#2a1720" stroke-width="${wide + 14}"/><path class="n" d="${d}" stroke="${color}" stroke-width="${wide}"/>`;
+  const skin = "#ffd8b8";
+  const hands = { // drawn pointing up, wrist at 0,0; thumb towards +x
+    open: lines("M-30-62L-46-124M-10-70L-15-146M12-70L16-142M32-60L46-118", 23, skin) + lines("M34-24L70-62", 24, skin) +
+      `<path class="o" fill="${skin}" d="M-34 8Q-54-40-42-76Q0-96 44-72Q52-30 32 8Z"/><path fill="${skin}" d="M-38-66Q0-104 40-66L30-20L58-46L34 0H-30Z"/><path class="n" stroke="#d98f72" stroke-width="5" d="M28-22Q8-34 6-8"/>`,
+    point: lines("M-18-70L-22-176", 28, skin) + `<path class="o" fill="${skin}" d="M-38 8Q-56-44-38-84Q0-98 42-80Q58-40 34 8Z"/><path fill="${skin}" d="M-29-92H-7V-60H-29Z"/>
+      <path class="l" stroke-width="5" d="M-2-84Q2-62-2-46M20-84Q24-64 20-48"/>` + lines("M38-22Q14-30-16-44", 22, skin),
+  };
+  function arm(side, a, hand) {
+    const [ex, ey, wx, wy, turn] = a, sx = 540 + side * 226, d = `M${sx} 1000Q${ex} ${ey} ${wx} ${wy}`, k = Math.atan2(wx - ex, ey - wy) * 57.3;
+    return `<g transform="translate(${wx} ${wy}) rotate(${turn}) scale(${-side} 1)">${hands[hand]}</g>` + lines(d, 112, "#ffc93a") + `<path class="n" stroke="#ffc93a" stroke-width="104" d="M${sx - side * 34} 1016L${sx - side * 6} 1004"/>` +
+      `<path class="n" stroke="#c47d0c" stroke-width="7" d="M${(sx + ex) / 2 - 26} ${(1000 + ey) / 2 + 26}q24 22 50 8"/>` +
+      `<g transform="translate(${wx} ${wy}) rotate(${k})"><rect class="o" x="-56" y="-26" width="112" height="46" rx="20" fill="#eda51c"/></g>`;
+  }
+  function draw(p) {
+    put("eyes", eye(-1, p) + eye(1, p));
+    const m = $("mouth"); m.setAttribute("transform", "translate(540 684)"); m.innerHTML = mouth(p);
+    put("brows", [-1, 1].map(s => `<path fill="#14141d" stroke="#ffd8b8" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(${540 + s * 94} ${488 + p.brow}) rotate(${s * p.browTilt}) scale(${s} 1)" d="M-46 8Q0-24 54-2Q4-6-44 22Z"/>`).join(""));
+    put("armL", arm(-1, p.L, p.hand)); put("armR", arm(1, p.R, "open"));
+    $("all").setAttribute("transform", `translate(0 ${p.hop})`);
+    $("head").setAttribute("transform", `translate(0 ${p.dy}) rotate(${p.tilt} 540 780)`);
+    $("ahoge").setAttribute("transform", `rotate(${p.ahoge} 548 190)`);
+    $("blush").setAttribute("opacity", p.blush); $("sweat").setAttribute("opacity", p.sweat); $("shock").setAttribute("opacity", p.shock);
+  }
+  const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = typeof a[n] == "number" ? a[n] + (b[n] - a[n]) * k : Array.isArray(a[n]) ? a[n].map((v, i) => v + (b[n][i] - v) * k) : k > .3 ? b[n] : a[n]; return o };
+  const spring = x => x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; // small overshoot
+  // keys: [[seconds, pose name], ...]; loud 0..1 opens the mouth. The same t always gives the same picture, so frames can be rendered.
+  function at(keys, t, loud) {
+    let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= t) i++;
+    const name = keys[i][1], p = mix(poses[i ? keys[i - 1][1] : name], poses[name], spring((t - keys[i][0]) / .3));
+    p.dy += Math.sin(t * 2.4) * 3; p.ahoge += Math.sin(t * 5) * 4;
+    if (name == "laugh") { const b = Math.abs(Math.sin(t * 11)); p.hop -= b * 16; p.open -= b * 16 }
+    if (name == "surprised") p.hop += Math.sin(t * 45) * 2;
+    if (loud > .05 && (name == "talk" || name == "point")) { p.open = 10 + loud * 50; p.w -= loud * 8; p.dy -= loud * 7; p.brow -= loud * 8 }
+    if (name != "laugh" && name != "surprised" && t % 2.7 > 2.56) { p.up = 26; p.low = 30 } // blink
+    draw(p);
+  }
+  window.teacher = { draw, at, poses };
+  draw(poses.idle);
+  if (document.documentElement.localName == "svg" && !location.hash) { // opened alone
+    const keys = [[0, "idle"], [1.2, "talk"], [4, "surprised"], [5.6, "point"], [8, "laugh"]];
+    (function loop(ms) { const t = ms / 1000 % 10; at(keys, t, t > 1.2 && t < 7.6 ? Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1)) : 0); requestAnimationFrame(loop) })(0);
+  }
+})();
+]]></script>
+</svg>

@@ -1,0 +1,134 @@
+[
+ {
+  "teacher": "thank you very much",
+  "rows": [
+   {
+    "ja": "ありがとうございます",
+    "kana": "ありがとう ございます",
+    "english": "thank you very much",
+    "explain": "Use it to be polite, like with a teacher or in a shop."
+   },
+   {
+    "ja": "ありがとう",
+    "kana": "ありがとう",
+    "english": "thanks",
+    "explain": "The first part alone is casual. Use it with friends and family."
+   },
+   {
+    "ja": "ありがとうございました",
+    "kana": "ありがとう ございました",
+    "english": "thank you for what you did",
+    "explain": "The past form. Say it when it's over, like when you leave a restaurant."
+   }
+  ]
+ },
+ {
+  "teacher": "good work today",
+  "rows": [
+   {
+    "ja": "お疲れ様でした",
+    "kana": "おつかれさま でした",
+    "english": "good work today",
+    "explain": "Say it to the people you worked with when the work is over."
+   },
+   {
+    "ja": "疲れ",
+    "kana": "つかれ",
+    "english": "tiredness",
+    "explain": "This word is inside the phrase. You show respect for their hard work."
+   },
+   {
+    "ja": "お疲れ",
+    "kana": "おつかれ",
+    "english": "good work",
+    "explain": "The short, casual version for close coworkers and friends."
+   }
+  ]
+ },
+ {
+  "teacher": "it can't be helped",
+  "rows": [
+   {
+    "ja": "仕方ない",
+    "kana": "しかた ない",
+    "english": "it can't be helped",
+    "explain": "Say it when you can't change something, so you accept it."
+   },
+   {
+    "ja": "仕方",
+    "kana": "しかた",
+    "english": "way, method",
+    "explain": "Add “{ない}”, there is none, and you say: there's no way around it."
+   },
+   {
+    "ja": "しょうがない",
+    "kana": "しょうがない",
+    "english": "it can't be helped",
+    "explain": "The same meaning, but more casual. Listen for it in anime."
+   }
+  ]
+ },
+ {
+  "teacher": "leave it to me",
+  "rows": [
+   {
+    "ja": "俺に任せろ",
+    "kana": "おれ に まかせろ",
+    "english": "leave it to me",
+    "explain": "A bold line for a hero. In real life, say it only to friends."
+   },
+   {
+    "ja": "俺",
+    "kana": "おれ",
+    "english": "I, me",
+    "explain": "A casual, rough word. It's mostly used by men."
+   },
+   {
+    "ja": "任せてください",
+    "kana": "まかせて ください",
+    "english": "please leave it to me",
+    "explain": "The polite way. Use this one at work."
+   }
+  ]
+ },
+ {
+  "teacher": "I'm the legendary blacksmith",
+  "rows": [
+   {
+    "ja": "俺は伝説の鍛冶職人だ",
+    "kana": "おれ わ でんせつ の かじしょくにん だ",
+    "english": "I'm the legendary blacksmith",
+    "explain": "“{俺|おれ}” is a rough I. Say it, then who you are, like an anime hero."
+   },
+   {
+    "ja": "私は学生です",
+    "kana": "わたし わ がくせい です",
+    "english": "I am a student",
+    "explain": "The same pattern, but polite. Use this one in real life."
+   }
+  ]
+ },
+ {
+  "teacher": "I'm back",
+  "rows": [
+   {
+    "ja": "ただいま戻りました",
+    "kana": "ただいま もどりました",
+    "english": "I'm back",
+    "explain": "Say it politely when you return, for example to your office."
+   },
+   {
+    "ja": "ただいま",
+    "kana": "ただいま",
+    "english": "I'm home",
+    "explain": "On its own, you say it when you come home."
+   },
+   {
+    "ja": "おかえり",
+    "kana": "おかえり",
+    "english": "welcome back",
+    "explain": "This is the answer from the person who waited for you."
+   }
+  ]
+ }
+]

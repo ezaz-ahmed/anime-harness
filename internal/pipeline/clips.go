@@ -32,6 +32,8 @@ type Series struct {
 type Pick struct {
 	Word string `json:"word"`
 	Hook string `json:"hook"`
+	// Teacher is an English phrase. The animated teacher opens the clip and asks how to say it.
+	Teacher string `json:"teacher"`
 }
 
 // Lesson is everything a finished clip says.
@@ -47,7 +49,9 @@ type Lesson struct {
 	Japanese string `json:"japanese"`
 	English  string `json:"english"`
 	Hook     string `json:"hook"`
+	Teacher  string `json:"teacher,omitempty"`
 	Note
+	Phrase     []Row   `json:"phrase,omitempty"` // for a clip that teaches a phrase or sentence
 	Question   string  `json:"question"`
 	Confidence float64 `json:"confidence"`
 	Scores     Scores  `json:"scores"`
@@ -61,6 +65,7 @@ type Note struct {
 	ExampleKana    string `json:"exampleKana,omitempty"` // with spaces between words
 	ExampleEnglish string `json:"exampleEnglish,omitempty"`
 	ExampleSource  string `json:"exampleSource,omitempty"`
+	Explain        string `json:"explain,omitempty"` // how the example differs from the word, see Row.Explain
 }
 
 const (
@@ -96,6 +101,7 @@ type choice struct {
 	pick   Pick
 	note   Note
 	forced bool
+	phrase *Phrase // set when the clip teaches a phrase, not one word
 }
 
 func (c choice) line() Line { return c.ep.lines[c.Index] }
@@ -140,7 +146,9 @@ func confirmed(s ja.Sense, english string) bool {
 
 // Run turns all ingested episodes of a series into rendered clips in exportDir.
 // want is the most clips to make; 0 makes every possible clip.
-func Run(ctx context.Context, name string, want int, force bool) error {
+// Clips from lessons/phrases.json come on top of want.
+// only holds line IDs with commas between them: just those clips are made, and index.csv and taught.json stay as they are.
+func Run(ctx context.Context, name string, want int, only string, force bool) error {
 	dir, exportDir := filepath.Join("data", name), filepath.Join("export", name)
 	var series Series
 	if err := ReadJSON(filepath.Join("series", name+".json"), &series); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -149,6 +157,15 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	notes := map[string]Note{}
 	if err := ReadJSON("lessons/notes.json", &notes); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
+	}
+	var phrases []Phrase
+	if err := ReadJSON("lessons/phrases.json", &phrases); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	for _, p := range phrases {
+		if err := p.check(); err != nil {
+			return err
+		}
 	}
 	tools, err := LoadTools("data/dict")
 	if err != nil {
@@ -164,8 +181,19 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 	}
 	repeated := map[string]bool{}
 	series.Skip = append(series.Skip, songs(episodes)...)
+	skip := map[string]bool{}
+	for _, id := range series.Skip {
+		skip[id] = true
+	}
 	var all []choice
 	for _, ep := range episodes {
+		for _, c := range tools.findPhrases(ep, phrases, skip) {
+			if slices.ContainsFunc(taught, func(w taughtWord) bool { return w.Word == c.Head }) {
+				repeated[c.Head] = true
+				continue
+			}
+			all = append(all, c)
+		}
 		found, err := judgeEpisode(ctx, tools, ep, series, filepath.Join(dir, ep.name, "candidates.json"), force)
 		if err != nil {
 			return err
@@ -198,10 +226,31 @@ func Run(ctx context.Context, name string, want int, force bool) error {
 		}
 		jobs = append(jobs, j)
 	}
+	if only != "" {
+		var some []job
+		for _, id := range strings.Split(only, ",") {
+			i := slices.IndexFunc(jobs, func(j job) bool { return j.lesson.LineID == id })
+			if i < 0 {
+				return fmt.Errorf("line %s is not among the selected clips", id)
+			}
+			some = append(some, jobs[i])
+		}
+		jobs = some
+	}
 	if err := addVoices(ctx, jobs, dir, force); err != nil {
 		return err
 	}
-	if err := renderAll(ctx, jobs, exportDir, force); err != nil {
+	status, err := renderAll(ctx, jobs, force)
+	if err != nil {
+		return err
+	}
+	if only != "" {
+		if slices.Contains(status, "failed") {
+			return errors.New("not all clips were made")
+		}
+		return nil
+	}
+	if err := writeIndex(jobs, status, exportDir); err != nil {
 		return err
 	}
 	return saveTaught(filepath.Join(dir, "taught.json"), jobs)
@@ -264,6 +313,9 @@ func loadEpisodes(dir string, fix [][2]string) ([]*episode, error) {
 // pickBest ranks the season and takes the best, or all of them when want is 0: forced picks first, then by score, with the variety rules.
 func pickBest(all []choice, want int) []choice {
 	sort.SliceStable(all, func(i, j int) bool {
+		if a, b := all[i].phrase != nil, all[j].phrase != nil; a != b {
+			return a
+		}
 		if all[i].forced != all[j].forced {
 			return all[i].forced
 		}
@@ -274,8 +326,9 @@ func pickBest(all []choice, want int) []choice {
 	})
 	var out []choice
 	perEp, usedWord := map[string]int{}, map[string]bool{}
+	words := 0 // phrases do not count, they come on top
 	for _, c := range all {
-		if want > 0 && len(out) == want {
+		if want > 0 && words == want {
 			break
 		}
 		if usedWord[c.Head] || usedWord[c.Reading] || want > 0 && perEp[c.ep.name] >= perEpisode {
@@ -290,7 +343,10 @@ func pickBest(all []choice, want int) []choice {
 			continue
 		}
 		usedWord[c.Head], usedWord[c.Reading] = true, true
-		perEp[c.ep.name]++
+		if c.phrase == nil {
+			words++
+			perEp[c.ep.name]++
+		}
 		out = append(out, c)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].LineID < out[j].LineID })
@@ -339,7 +395,16 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	}
 	les := Lesson{LineID: c.LineID, EntryID: c.Entry.ID, Word: c.Word.Surface, Head: c.Head, Kana: c.Reading, Romaji: romaji,
 		Meaning: meaningFor(c.Sense, l.En), Level: fmt.Sprintf("N%d", c.Level), Japanese: tight(l.Ja), English: strings.ToUpper(l.En[:1]) + l.En[1:],
-		Confidence: l.Confidence, Scores: c.Scores, Note: c.note}
+		Confidence: l.Confidence, Scores: c.Scores, Note: c.note, Teacher: c.pick.Teacher}
+	if c.phrase != nil {
+		les.Phrase, les.Meaning, les.Level = c.phrase.Rows, c.phrase.Rows[0].English, ""
+		les.Teacher = c.phrase.Teacher
+		r, err := spacedRomaji(c.phrase.Rows[0].Kana)
+		if err != nil {
+			return job{}, err
+		}
+		les.Romaji = r
+	}
 	if err := les.applyNote(); err != nil {
 		return job{}, err
 	}
@@ -367,16 +432,18 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	start, end := scene(c.ep.lines, c.Index)
 	clip := render.Clip{Video: c.ep.video, Audio: c.ep.audio, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
 		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English, Question: les.Question,
-		Head: les.Head, Sound: les.Romaji, Meaning: les.Meaning, Use: les.Use}
-	if les.Example != "" {
-		r, err := spacedRomaji(les.ExampleKana)
+		Head: les.Head, Teacher: les.Teacher}
+	for _, row := range les.rows() {
+		r, err := spacedRomaji(row.Kana)
 		if err != nil {
 			return job{}, err
 		}
-		clip.Example = [3]string{les.Example, r, les.ExampleEnglish}
-	}
-	if les.Head != les.Kana {
-		clip.Sound = les.Kana + "  " + les.Romaji
+		_, explain := splitExplain(row.Explain)
+		sound := []string{row.shownKana(), "  " + r}
+		if row.Ja == row.shownKana() {
+			sound = render.EnglishPieces(r)
+		}
+		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Sound: sound, English: row.English, Explain: explain})
 	}
 	for _, o := range c.ep.lines {
 		if o.End > end && o.Start < end+15 { // 15 s is longer than any card
@@ -395,7 +462,7 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 
 // renderAll runs a small worker pool: three goroutines take jobs from one channel until it is empty.
 // A channel is a safe queue between goroutines; the WaitGroup waits for all of them to finish.
-func renderAll(ctx context.Context, jobs []job, exportDir string, force bool) error {
+func renderAll(ctx context.Context, jobs []job, force bool) ([]string, error) {
 	queue := make(chan int)
 	status := make([]string, len(jobs))
 	var wg sync.WaitGroup
@@ -419,17 +486,17 @@ func renderAll(ctx context.Context, jobs []job, exportDir string, force bool) er
 	}
 	close(queue)
 	wg.Wait()
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
+	return status, ctx.Err()
+}
 
+func writeIndex(jobs []job, status []string, exportDir string) error {
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
 	w.Write([]string{"clip", "episode", "time", "word", "romaji", "meaning", "japanese", "english", "format", "whisper_confidence", "status"})
 	for i, j := range jobs {
 		at := time.Duration(j.clip.LineStart) * time.Second
 		w.Write([]string{filepath.Base(j.folder), strings.Split(j.lesson.LineID, "-")[0], at.String(), j.lesson.Head, j.lesson.Romaji, j.lesson.Meaning,
-			j.lesson.Japanese, j.lesson.English, "one-line", strconv.FormatFloat(j.lesson.Confidence, 'f', 2, 64), status[i]})
+			j.lesson.Japanese, j.lesson.English, j.lesson.format(), strconv.FormatFloat(j.lesson.Confidence, 'f', 2, 64), status[i]})
 	}
 	w.Flush()
 	if err := os.MkdirAll(exportDir, 0o755); err != nil {
@@ -457,13 +524,26 @@ func (j job) render(ctx context.Context, force bool) error {
 	if err := os.WriteFile(assPath, []byte(ass), 0o644); err != nil {
 		return err
 	}
+	defer os.RemoveAll(j.clip.CardFrames) // about 100 MB per clip
+	defer os.RemoveAll(j.clip.TeacherFrames)
+	acts := filepath.Join(j.work, "teacher-jobs.json")
+	if err := WriteJSON(acts, j.acts()); err != nil {
+		return err
+	}
+	if err := Exec(ctx, 10*time.Minute, log, "workers/.venv/bin/python", "workers/teacher.py", acts); err != nil {
+		return err
+	}
 	if err := Exec(ctx, 10*time.Minute, log, "ffmpeg", j.clip.Args(assPath, "assets/fonts", out+".tmp")...); err != nil {
 		return err
 	}
 	if err := os.Rename(out+".tmp", out); err != nil {
 		return err
 	}
-	if err := Exec(ctx, time.Minute, log, "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", "1", "-i", out,
+	coverAt := 1.0
+	if j.clip.Teacher != "" {
+		coverAt = j.clip.TeacherTime - 0.3 // he points at the whole question
+	}
+	if err := Exec(ctx, time.Minute, log, "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", fmt.Sprintf("%.3f", coverAt), "-i", out,
 		"-frames:v", "1", "-q:v", "2", filepath.Join(j.folder, "cover.jpg")); err != nil {
 		return err
 	}
@@ -482,18 +562,41 @@ func (l Lesson) post() string {
 	if l.ExampleSource != "" {
 		credit = "\nExample sentence: " + l.ExampleSource
 	}
+	level, tag := "", ""
+	if l.Level != "" {
+		level, tag = "JLPT "+l.Level+"\n", " #jlpt #jlpt"+strings.ToLower(l.Level)
+	}
+	var lesson strings.Builder
+	for _, r := range l.rows() {
+		romaji, _ := spacedRomaji(r.Kana) // checked when the clip was prepared
+		_, explain := splitExplain(r.Explain)
+		sound := r.shownKana() + " / " + romaji
+		if r.Ja == r.shownKana() {
+			sound = romaji
+		}
+		fmt.Fprintf(&lesson, "%s (%s) = %s\n", r.Ja, sound, r.English)
+		if explain != "" {
+			fmt.Fprintln(&lesson, explain)
+		}
+		fmt.Fprintln(&lesson)
+	}
 	return fmt.Sprintf(`%s (%s) = %s | Learn Japanese with Anime
 
 %s
 %s
 
-%s (%s): %s
-JLPT %s
-%s
+%s%s
 %s
 
 Dictionary data: JMdict, © Electronic Dictionary Research and Development Group (edrdg.org), CC BY-SA 4.0%s
 
-#learnjapanese #japanese #anime #jlpt #jlpt%s #nihongo
-`, word, l.Romaji, l.Meaning, l.Japanese, l.English, word, l.Romaji, l.Meaning, l.Level, l.exampleText(), l.Question, credit, strings.ToLower(l.Level))
+#learnjapanese #japanese #anime%s #nihongo
+`, word, l.Romaji, l.Meaning, l.Japanese, l.English, lesson.String(), level, l.Question, credit, tag)
+}
+
+func (l Lesson) format() string {
+	if len(l.Phrase) > 0 {
+		return "phrase"
+	}
+	return "one-line"
 }

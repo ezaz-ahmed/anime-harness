@@ -9,10 +9,20 @@ import (
 // SlowSpeed is the speed of the second time the line is played.
 const SlowSpeed = 0.75
 
+// TeacherAsks is what the animated teacher says before his phrase.
+const TeacherAsks = "Want to know how Japanese people say"
+
 // Caption is one English subtitle shown during the scene. Times are episode times.
 type Caption struct {
 	Start, End float64
 	Text       string
+}
+
+// Row is one step on the board.
+type Row struct {
+	Ja, Sound        []string // pieces, cut where a line break is allowed
+	English, Explain string
+	At               float64 // seconds into the card
 }
 
 // Clip is everything needed to draw one one-line clip. Times are episode times.
@@ -25,16 +35,20 @@ type Clip struct {
 	Line               []string // pieces of the taught line, cut where a line break is allowed
 	Surface            string   // the word as written in the line
 	Hook, English      string
-	Head, Sound        string // word card: big text, then the reading
-	Meaning, Use       string
-	Example            [3]string // Japanese, romaji, English; empty when there is no example
-	ExampleAt          float64   // seconds into the card
+	Head               string // the word, yellow wherever the board shows it
+	Rows               []Row  // the board, one row at a time
+	CardFrames         string // folder of PNG frames: the teacher at the board
 	Question           string
 	CardVoice          string // WAV files
 	QuestionVoice      string
 	CardTime           float64
 	QuestionTime       float64
-	QuietCard          bool // someone speaks after the scene, so only the voice is heard
+	Teacher            string  // the phrase he asks about; empty when the clip opens on the scene
+	TeacherVoice       string  // WAV file
+	TeacherFrames      string  // folder of PNG frames
+	TeacherTime        float64 // seconds before the scene
+	TeacherPointAt     float64 // when he says the phrase
+	QuietCard          bool    // someone speaks after the scene, so only the voice is heard
 }
 
 func (c Clip) sceneLen() float64 { return c.End - c.Start }
@@ -42,7 +56,7 @@ func (c Clip) slowLen() float64  { return (c.LineEnd - c.LineStart) / SlowSpeed 
 
 // Length is the length of the finished clip in seconds.
 func (c Clip) Length() float64 {
-	return c.sceneLen() + c.CardTime + c.slowLen() + c.QuestionTime
+	return c.TeacherTime + c.sceneLen() + c.CardTime + c.slowLen() + c.QuestionTime
 }
 
 const header = `[Script Info]
@@ -92,30 +106,48 @@ func (c Clip) ASS() (string, error) {
 			timestamp(from), timestamp(to), top+box/2, size, color, out)
 	}
 
-	card := c.sceneLen()
+	opens := c.TeacherTime
+	card := opens + c.sceneLen()
 	slow := card + c.CardTime
 	question := slow + c.slowLen()
 	end := question + c.QuestionTime
 
-	text(0, card, EnglishPieces(c.Hook), hookTop, hookBox, 84, 56, yellow, "")
+	if c.Teacher != "" {
+		text(0, opens, []string{"Want to know how ", "Japanese people say"}, hookTop, 120, 84, 56, "", "") // TeacherAsks in two even lines
+		text(c.TeacherPointAt, opens, EnglishPieces("“"+c.Teacher+"”"), phraseTop, phraseBox, 92, 50, yellow, "")
+	}
+	text(opens, card, EnglishPieces(c.Hook), hookTop, hookBox, 84, 56, yellow, "")
 	for _, q := range c.Captions {
-		text(max(q.Start, c.Start)-c.Start, min(q.End, c.End)-c.Start, EnglishPieces(q.Text), capTop, capBox, 80, 46, "", "")
+		text(opens+max(q.Start, c.Start)-c.Start, opens+min(q.End, c.End)-c.Start, EnglishPieces(q.Text), capTop, capBox, 80, 46, "", "")
 	}
 
-	// The card shows the word, then changes to the example when the voice reaches it.
-	fmt.Fprintf(&b, "Dialogue: 0,%s,%s,Panel,,0,0,0,,{\\pos(0,0)\\fad(150,0)\\p1}m 100 700 l 980 700 980 1244 100 1244\n", timestamp(card), timestamp(slow))
-	wordEnd := slow
-	if c.Example[0] != "" {
-		wordEnd = card + c.ExampleAt
-		text(wordEnd, slow, []string{c.Example[0]}, 715, 210, 130, 64, "", c.exampleWord())
-		text(wordEnd, slow, EnglishPieces(c.Example[1]), 930, 100, 72, 44, "", "")
-		text(wordEnd, slow, EnglishPieces(c.Example[2]), 1040, 190, 74, 46, "", "")
-	}
-	text(card, wordEnd, []string{c.Head}, 715, 210, 200, 90, yellow, "")
-	text(card, wordEnd, []string{c.Sound}, 930, 100, 84, 50, "", "")
-	text(card, wordEnd, EnglishPieces(c.Meaning), 1040, 190, 74, 46, "", "")
-	if c.Use != "" {
-		text(card, wordEnd, EnglishPieces(c.Use), hookTop, hookBox, 64, 44, "", "")
+	fmt.Fprintf(&b, "Dialogue: 0,%s,%s,Panel,,0,0,0,,{\\pos(0,0)\\fad(150,0)\\p1}m 60 %d l 1020 %d 1020 %d 60 %d\n",
+		timestamp(card), timestamp(slow), boardTop, boardTop, boardEnd, boardEnd)
+	for i, r := range c.Rows {
+		from, to := card+r.At, slow
+		if i+1 < len(c.Rows) {
+			to = card + c.Rows[i+1].At
+		}
+		ja := strings.Join(r.Ja, "")
+		same := sharedStart(c.Head, ja)
+		if i == 0 || same == "" || len(r.Ja) > 1 && strings.Contains(c.Head, ja) {
+			text(from, to, r.Ja, rowTop, rowBox, 210, 64, yellow, "")
+		} else {
+			text(from, to, r.Ja, rowTop, rowBox, 210, 64, "", same)
+		}
+		if i > 0 {
+			first := strings.Join(c.Rows[0].Ja, "")
+			recap := []string{first + " = " + c.Rows[0].English}
+			if _, _, err := Fit(recap, recapBox, 62, 46); err != nil {
+				recap = c.Rows[0].Ja // too long with its meaning
+			}
+			text(card+r.At, to, recap, recapTop, recapBox, 62, 40, "", ja)
+		}
+		text(from, to, r.Sound, soundTop, soundBox, 78, 46, "", "")
+		text(from, to, EnglishPieces(r.English), englishTop, englishBox, 92, 54, "", "")
+		if r.Explain != "" {
+			text(from, to, EnglishPieces(r.Explain), explainTop, explainBox, 72, 46, "", "")
+		}
 	}
 
 	text(slow, question, EnglishPieces(c.English), hookTop, hookBox, 72, 44, "", "")
@@ -124,10 +156,10 @@ func (c Clip) ASS() (string, error) {
 	return b.String(), firstErr
 }
 
-// exampleWord is the longest start of the word that the example contains: 帰る is 帰 in 帰ります.
-func (c Clip) exampleWord() string {
-	for r := []rune(c.Head); len(r) > 0; r = r[:len(r)-1] {
-		if strings.Contains(c.Example[0], string(r)) {
+// sharedStart is the longest start of the word that the text contains: 帰る is 帰 in 帰ります.
+func sharedStart(word, text string) string {
+	for r := []rune(word); len(r) > 0; r = r[:len(r)-1] {
+		if strings.Contains(text, string(r)) {
 			return string(r)
 		}
 	}
@@ -144,7 +176,7 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 	input(c.LineStart, c.LineEnd-c.LineStart)
 	input(c.End-0.1, 0.1) // the frame to freeze
 	input(c.End, c.CardTime)
-	args = append(args, "-i", c.CardVoice, "-i", c.QuestionVoice)
+	args = append(args, "-i", c.CardVoice, "-i", c.QuestionVoice, "-framerate", "30", "-i", c.CardFrames+"/%04d.png")
 
 	underVoice := 0.12
 	if c.QuietCard {
@@ -157,6 +189,7 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 	part := func(length float64) string {
 		return fmt.Sprintf("fps=30,scale=trunc(iw*sar/2)*2:ih,setsar=1,tpad=stop_mode=clone:stop_duration=%.3f,trim=0:%.3f,setpts=PTS-STARTPTS", length, length)
 	}
+	const blurred = "scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=9,eq=brightness=-0.12,scale=1080:1920,setsar=1"
 	graph := []string{
 		"[0:v]" + part(c.sceneLen()) + "[v1]", fmt.Sprintf("[0:a:%d]", c.Audio) + fades(c.sceneLen()) + "[a1]",
 		"[2:v]split[f1][f2]",
@@ -169,12 +202,28 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 		"[f2]" + part(c.QuestionTime) + "[v4]", "[5:a]" + fades(c.QuestionTime) + "[a4]",
 		"[v1][a1][v2][a2][v3][a3][v4][a4]concat=n=4:v=1:a=1[v][a]",
 		"[v]split[bg][fg]",
-		"[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=9,eq=brightness=-0.12,scale=1080:1920,setsar=1[blur]",
+		"[bg]" + blurred + "[blur]",
 		// 4:3 and cinema pictures keep their shape
 		fmt.Sprintf("[fg]scale=1080:%d:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1[frame]", frameEnd-frameTop),
-		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2,ass=filename=%s:fontsdir=%s,format=yuv420p[vout]", (frameTop+frameEnd)/2, assPath, fontsDir),
-		"[a]acompressor=threshold=-24dB:ratio=3:attack=10:release=200,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]",
+		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2:enable='lt(t,%.3f)+gte(t,%.3f)'[scenes]", (frameTop+frameEnd)/2, c.sceneLen(), c.sceneLen()+c.CardTime), // the board hides the picture
+		fmt.Sprintf("[6:v]setpts=PTS-STARTPTS+%.3f/TB[teach]", c.sceneLen()),
+		fmt.Sprintf("[scenes][teach]overlay=(W-w)/2:%d:eof_action=pass:enable='gte(t,%.3f)*lt(t,%.3f)'[lesson]", cardTeachTop, c.sceneLen(), c.sceneLen()+c.CardTime),
 	}
+	picture, sound := "[lesson]", "[a]"
+	if c.Teacher != "" { // he stands in front of one still picture of the scene, blurred
+		input((c.LineStart+c.LineEnd)/2, 0.1)
+		args = append(args, "-framerate", "30", "-i", c.TeacherFrames+"/%04d.png", "-i", c.TeacherVoice)
+		graph = append(graph,
+			"[7:v]trim=end_frame=1,"+part(c.TeacherTime)+","+blurred+"[wall]",
+			fmt.Sprintf("[wall][8:v]overlay=0:%d,format=yuv420p,setsar=1[v0]", teacherTop),
+			"[9:a]"+fades(c.TeacherTime)+"[a0]",
+			"[lesson]format=yuv420p,setsar=1[v5]",
+			"[v0][a0][v5][a]concat=n=2:v=1:a=1[whole][sound]")
+		picture, sound = "[whole]", "[sound]"
+	}
+	graph = append(graph,
+		fmt.Sprintf("%sass=filename=%s:fontsdir=%s,format=yuv420p[vout]", picture, assPath, fontsDir),
+		sound+"acompressor=threshold=-24dB:ratio=3:attack=10:release=200,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
 	return append(args, "-filter_complex", strings.Join(graph, ";"),
 		"-map", "[vout]", "-map", "[aout]", "-r", "30",
 		"-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "192k",

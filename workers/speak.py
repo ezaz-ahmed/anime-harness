@@ -18,7 +18,9 @@ from kokoro import KModel, KPipeline
 from misaki.cutlet import HEPBURN, Cutlet
 
 RATE = 24000
-ENGLISH, JAPANESE = "af_heart", "jf_tebukuro"
+ENGLISH = "am_fenrir"
+JAPANESE = {"jm_kumo": 0.7, "jf_alpha": 0.3}  # Kumo alone is very deep and sounds old; the blend is a young man
+ENGLISH_SPEED, JAPANESE_SPEED = 0.9, 0.95
 
 
 def sounds(text):
@@ -72,14 +74,14 @@ def main(jobs_path):
     model = KModel(repo_id="hexgrad/Kokoro-82M").to("cuda").eval()
     english = KPipeline("a", repo_id="hexgrad/Kokoro-82M", model=model)
     japanese = sound_table()
-    japanese_voice = english.load_voice(JAPANESE)
+    japanese_voice = sum(english.load_voice(v) * share for v, share in JAPANESE.items())
     for job in jobs:
         audio, starts, length = [], [], 0
         for p in job["parts"]:
             if "kana" in p:
-                spoken = [KPipeline.infer(model, phonemes(japanese, model.vocab, readable(p)), japanese_voice, 0.9)]
+                spoken = [KPipeline.infer(model, phonemes(japanese, model.vocab, readable(p)), japanese_voice, JAPANESE_SPEED)]
             else:
-                spoken = english(p["text"], voice=ENGLISH, speed=1.0)
+                spoken = english(p["text"], voice=ENGLISH, speed=ENGLISH_SPEED)
             sound = trim(np.concatenate([r.audio.numpy() for r in spoken]))
             sound = sound * (0.12 / max(1e-4, np.sqrt(np.mean(sound**2))))  # both voices equally loud
             starts.append(length / RATE)
