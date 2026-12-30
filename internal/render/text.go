@@ -14,28 +14,28 @@ const (
 	phraseBox  = 110
 	teacherTop = 440
 
-	// The board with the lesson. The teacher stands below it.
-	boardTop     = 255
-	boardEnd     = 1060
-	recapTop     = 270 // the first row, small, while a later one is explained
-	recapBox     = 80
-	rowTop       = 355
-	rowBox       = 215
-	soundTop     = 622
-	soundBox     = 115
-	englishTop   = 752
-	englishBox   = 130
-	explainTop   = 893
-	explainBox   = 155
-	cardTeachTop = 1010
+	// The board: a picture, one Japanese text, its sound and its meaning. Under them the teacher's words, then he himself.
+	pictureTop   = 262
+	rowTop       = 480
+	rowBox       = 290
+	soundTop     = 780
+	soundBox     = 112
+	englishTop   = 898
+	englishBox   = 118
+	sayTop       = 1035
+	sayBox       = 120
+	cardTeachTop = 1130
 	frameTop     = 430
 	frameEnd     = 1038
 	capTop       = 1050
 	capBox       = 190
 )
 
-// CardTeacher is how wide the teacher is while he explains the board.
-const CardTeacher = 756
+// CardTeacher is how wide the teacher is while he explains the board, CardTeacherTop how far he stands below the picture.
+const (
+	CardTeacher    = 756
+	CardTeacherTop = cardTeachTop - pictureTop
+)
 
 // notoEm: libass font size counts line height; for Noto Sans JP a letter is size/1.448 wide.
 const notoEm = 1.448

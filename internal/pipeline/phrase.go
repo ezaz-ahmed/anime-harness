@@ -13,6 +13,7 @@ type Row struct {
 	Kana    string `json:"kana"` // with spaces between words; the particles は and へ as they sound: わ, え
 	English string `json:"english"`
 	Explain string `json:"explain,omitempty"` // Japanese inside it is written {漢字|かんじ}, so the Japanese voice says it
+	Icon    string `json:"icon,omitempty"`    // emoji on the board
 }
 
 // Phrase is one item of lessons/phrases.json: a set phrase or a full sentence, written by hand and shared by all series.
@@ -65,9 +66,9 @@ func (l Lesson) rows() []Row {
 	if len(l.Phrase) > 0 {
 		return l.Phrase
 	}
-	out := []Row{{Ja: l.Head, Kana: l.Kana, English: l.Meaning, Explain: l.Use}}
+	out := []Row{{Ja: l.Head, Kana: l.Kana, English: l.Meaning, Explain: l.Use, Icon: l.Icon}}
 	if l.Example != "" {
-		out = append(out, Row{Ja: l.Example, Kana: l.ExampleKana, English: l.ExampleEnglish, Explain: l.Explain})
+		out = append(out, Row{Ja: l.Example, Kana: l.ExampleKana, English: l.ExampleEnglish, Explain: l.Explain, Icon: l.ExampleIcon})
 	}
 	return out
 }

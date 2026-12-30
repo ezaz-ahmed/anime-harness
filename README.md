@@ -13,6 +13,7 @@ I review each clip, and the approved ones are exported ready to upload to Facebo
     for n in 5 4; do curl -fL -o data/dict/n$n.csv https://raw.githubusercontent.com/elzup/jlpt-word-list/master/src/n$n.csv; done
     (cd workers && uv sync && .venv/bin/playwright install chromium-headless-shell)
     ollama pull qwen3.5:4b
+    sudo apt install fonts-noto-color-emoji    # the pictures on the board
     go build -o anime-harness ./cmd/harness
 
 FFmpeg must be on the PATH or in `bin/` (`bin/ffmpeg` and `bin/ffprobe`).
@@ -42,8 +43,8 @@ A word is taught only once across all series. `data/<name>/taught.json` lists th
 
 ## The teacher
 
-He explains the board in every clip. He also opens every phrase clip, and each word clip with a `teacher` phrase in `series/<name>.json`, by asking "Want to know how Japanese people say ...?" in the first 4 seconds.
+He explains the board in every clip. He also opens every phrase clip, and each word clip with a `teacher` phrase in `series/<name>.json`, by asking "Want to know how Japanese people say ...?" in the first 4 seconds. Everything he says appears word by word as he says it.
 
-He is one file, `assets/teacher/teacher.svg`. Open it in a browser to see all his expressions. `workers/teacher.py` draws his frames, and his voice is Kokoro's Fenrir, with a young male blend for Japanese. Voices and speed are set in `workers/speak.py`.
+He is one file, `assets/teacher/teacher.svg`. Open it in a browser to see all his expressions and his 30 outfits: half-zip hoodies in many colors, varsity and denim jackets, school uniforms, turtlenecks and yukata. Clip 001 gets the first outfit, 002 the second, and so on. To add or change one, edit the `outfits` list in that file. `workers/teacher.py` draws his frames, and his voice is Kokoro's Fenrir, with a young male blend for Japanese. Voices and speed are set in `workers/speak.py`.
 
 The full spec is in [CLAUDE.md](CLAUDE.md). `legacy/` holds the old Svelte movie app that used to live in this repo.

@@ -20,9 +20,19 @@ type Caption struct {
 
 // Row is one step on the board.
 type Row struct {
-	Ja, Sound        []string // pieces, cut where a line break is allowed
-	English, Explain string
-	At               float64 // seconds into the card
+	Ja, Sound []string // pieces, cut where a line break is allowed
+	English   string
+	Picture   string  // emoji
+	At        float64 // seconds into the card
+	MeansAt   float64 // when the voice says the meaning
+	Says      []Word  // the explanation
+}
+
+// Word is one spoken word. At is counted from the start of its voice file.
+type Word struct {
+	Text     string
+	At       float64
+	Japanese bool
 }
 
 // Clip is everything needed to draw one one-line clip. Times are episode times.
@@ -43,11 +53,14 @@ type Clip struct {
 	QuestionVoice      string
 	CardTime           float64
 	QuestionTime       float64
+	QuestionSays       []Word
 	Teacher            string  // the phrase he asks about; empty when the clip opens on the scene
 	TeacherVoice       string  // WAV file
 	TeacherFrames      string  // folder of PNG frames
 	TeacherTime        float64 // seconds before the scene
 	TeacherPointAt     float64 // when he says the phrase
+	TeacherSays        []Word  // his whole question
+	TeacherPhrase      int     // position of the first word of the phrase in TeacherSays
 	QuietCard          bool    // someone speaks after the scene, so only the voice is heard
 }
 
@@ -69,7 +82,6 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Text,Noto Sans JP,80,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,5,0,5,0,0,0,1
-Style: Panel,Noto Sans JP,20,&H18201814,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -78,32 +90,133 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 const (
 	yellow = `{\c&H3CD7FF&}`
 	white  = `{\c&HFFFFFF&}`
+	hidden = `{\alpha&HFF&}`
+	shown  = `{\alpha&H00&}`
+	still  = `{\fscx100\fscy100}`
+
+	boardColor = "0x17204A" // dark blue, so yellow and white stand out
 )
+
+// slam makes a text jump from this size in percent, a little too far, then back to normal.
+func slam(from int) string {
+	return fmt.Sprintf(`{\fscx%d\fscy%d\t(0,80,\fscx116\fscy116)\t(80,170,\fscx100\fscy100)}`, from, from)
+}
+
+// phrases cuts an explanation into groups of two or three words. A group never crosses a comma or a full stop.
+func phrases(words []Word) (out [][]Word) {
+	for len(words) > 0 {
+		n := 1
+		for n < len(words) && !strings.ContainsAny(words[n-1].Text, ".,:;!?") {
+			n++
+		}
+		part := words[:n]
+		words = words[n:]
+		for groups := (n + 2) / 3; groups > 0; groups-- { // even groups, so no word is left alone
+			size := (len(part) + groups - 1) / groups
+			out = append(out, part[:size])
+			part = part[size:]
+		}
+	}
+	return out
+}
 
 // ASS writes the subtitle file for the clip. It fails when a text cannot fit the safe area.
 func (c Clip) ASS() (string, error) {
 	var b strings.Builder
 	b.WriteString(header)
 	var firstErr error
-	// text draws pieces centred in a box that starts at top.
-	text := func(from, to float64, pieces []string, top, box, maxSize, minSize int, color, highlight string) {
-		clean1 := make([]string, len(pieces))
+	fit := func(pieces []string, box, maxSize, minSize int) ([]string, int) {
+		cleaned := make([]string, len(pieces))
 		for i, p := range pieces {
-			clean1[i] = clean(p)
+			cleaned[i] = clean(p)
 		}
-		lines, size, err := Fit(clean1, box, maxSize, minSize)
-		if err != nil {
-			if firstErr == nil {
-				firstErr = err
-			}
-			return
+		lines, size, err := Fit(cleaned, box, maxSize, minSize)
+		if firstErr == nil {
+			firstErr = err
 		}
+		return lines, size
+	}
+	line := func(from, to float64, middle, size int, out string) {
+		if to > from {
+			fmt.Fprintf(&b, "Dialogue: 1,%s,%s,Text,,0,0,0,,{\\pos(540,%d)\\fs%d}%s\n", timestamp(from), timestamp(to), middle, size, out)
+		}
+	}
+	// animated draws pieces centred in a box that starts at top. effect is an ASS tag block.
+	animated := func(from, to float64, pieces []string, top, box, maxSize, minSize int, effect string) {
+		lines, size := fit(pieces, box, maxSize, minSize)
+		line(from, to, top+box/2, size, effect+strings.Join(lines, `\N`))
+	}
+	text := func(from, to float64, pieces []string, top, box, maxSize, minSize int, color, highlight string) {
+		lines, size := fit(pieces, box, maxSize, minSize)
 		out := strings.Join(lines, `\N`)
 		if highlight != "" {
 			out = strings.Replace(out, highlight, yellow+highlight+white, 1)
 		}
-		fmt.Fprintf(&b, "Dialogue: 1,%s,%s,Text,,0,0,0,,{\\pos(540,%d)\\fs%d}%s%s\n",
-			timestamp(from), timestamp(to), top+box/2, size, color, out)
+		line(from, to, top+box/2, size, color+out)
+	}
+	// pop shows each word at the moment it is spoken: it jumps in, yellow, and the words before it stay.
+	// It writes one event per spoken word. Words still to come are there but invisible, so the line does not move.
+	pop := func(words []Word, start, until float64, top, box, maxSize, minSize int, color string) {
+		pieces := make([]string, len(words))
+		for i, w := range words {
+			pieces[i] = w.Text + " "
+		}
+		lines, size := fit(pieces, box, maxSize, minSize)
+		for now := range words {
+			to := until
+			if now+1 < len(words) {
+				to = start + words[now+1].At
+			}
+			var out strings.Builder
+			row, rest := 0, ""
+			if len(lines) > 0 {
+				rest = lines[0]
+			}
+			for i, p := range pieces {
+				p = strings.TrimSpace(clean(p))
+				if rest == "" && row+1 < len(lines) {
+					row++
+					rest = lines[row]
+					out.WriteString(`\N`)
+				} else if i > 0 {
+					out.WriteString(" ")
+				}
+				rest = strings.TrimSpace(strings.TrimPrefix(rest, p))
+				switch {
+				case i < now:
+					out.WriteString(color + p)
+				case i == now:
+					out.WriteString(yellow + slam(55) + p + still)
+				default:
+					out.WriteString(hidden + p + shown)
+				}
+			}
+			line(start+words[now].At, to, top+box/2, size, out.String())
+		}
+	}
+	// big is the Japanese text of a row. It crashes in from very large, and a part of it grows each time the teacher says that part.
+	big := func(r Row, same string, card, to float64) {
+		lines, size := fit(r.Ja, rowBox, 300, 64)
+		ja := strings.Join(lines, `\N`)
+		calm := yellow + ja
+		if same != "" {
+			calm = white + strings.Replace(ja, same, yellow+same+white, 1)
+		}
+		from, enter := card+r.At, `{\fscx320\fscy320\blur14\alpha&HFF&\t(0,170,0.6,\fscx92\fscy92\blur0\alpha&H00&)\t(170,300,\fscx100\fscy100)}`
+		for i, w := range r.Says {
+			if !w.Japanese || !strings.Contains(ja, w.Text) {
+				continue
+			}
+			line(from, card+w.At, rowTop+rowBox/2, size, enter+calm)
+			from, enter = card+w.At, ""
+			until := to
+			if i+1 < len(r.Says) {
+				until = card + r.Says[i+1].At
+			}
+			line(from, until, rowTop+rowBox/2, size, white+strings.Replace(ja, w.Text, yellow+`{\t(0,120,\fscx118\fscy118)\t(120,240,\fscx112\fscy112)}`+w.Text+still+white, 1))
+			from = until
+		}
+		line(from, to, rowTop+rowBox/2, size, enter+calm)
 	}
 
 	opens := c.TeacherTime
@@ -113,46 +226,57 @@ func (c Clip) ASS() (string, error) {
 	end := question + c.QuestionTime
 
 	if c.Teacher != "" {
-		text(0, opens, []string{"Want to know how ", "Japanese people say"}, hookTop, 120, 84, 56, "", "") // TeacherAsks in two even lines
-		text(c.TeacherPointAt, opens, EnglishPieces("“"+c.Teacher+"”"), phraseTop, phraseBox, 92, 50, yellow, "")
+		leave := opens - 0.02 // rounding must not leave his words on the first frame of the scene
+		asks, phrase := c.TeacherSays[:c.TeacherPhrase], c.TeacherSays[c.TeacherPhrase:]
+		half := (len(asks) + 1) / 2 // two even lines
+		for i, part := range [][]Word{asks[:half], asks[half:]} {
+			done := c.TeacherPointAt
+			if i == 0 && half < len(asks) {
+				done = asks[half].At
+			}
+			var all []string
+			for _, w := range part {
+				all = append(all, w.Text+" ")
+			}
+			pop(part, 0, done, hookTop+62*i, 62, 62, 50, white)
+			text(done, leave, all, hookTop+62*i, 62, 62, 50, white, "") // only the word he says now is yellow
+		}
+		pop(phrase, 0, leave, phraseTop, phraseBox, 92, 50, yellow)
 	}
-	text(opens, card, EnglishPieces(c.Hook), hookTop, hookBox, 84, 56, yellow, "")
+	if c.Hook != "" {
+		text(opens, card, EnglishPieces(c.Hook), hookTop, hookBox, 84, 56, yellow, "")
+	}
 	for _, q := range c.Captions {
 		text(opens+max(q.Start, c.Start)-c.Start, opens+min(q.End, c.End)-c.Start, EnglishPieces(q.Text), capTop, capBox, 80, 46, "", "")
 	}
 
-	fmt.Fprintf(&b, "Dialogue: 0,%s,%s,Panel,,0,0,0,,{\\pos(0,0)\\fad(150,0)\\p1}m 60 %d l 1020 %d 1020 %d 60 %d\n",
-		timestamp(card), timestamp(slow), boardTop, boardTop, boardEnd, boardEnd)
 	for i, r := range c.Rows {
-		from, to := card+r.At, slow
+		to := slow
 		if i+1 < len(c.Rows) {
 			to = card + c.Rows[i+1].At
 		}
-		ja := strings.Join(r.Ja, "")
-		same := sharedStart(c.Head, ja)
-		if i == 0 || same == "" || len(r.Ja) > 1 && strings.Contains(c.Head, ja) {
-			text(from, to, r.Ja, rowTop, rowBox, 210, 64, yellow, "")
-		} else {
-			text(from, to, r.Ja, rowTop, rowBox, 210, 64, "", same)
+		// A comment is not drawn. It makes the clip render again when only the picture changes.
+		fmt.Fprintf(&b, "Comment: 0,%s,%s,Text,,0,0,0,,%s\n", timestamp(card+r.At), timestamp(to), r.Picture)
+		same := sharedStart(c.Head, strings.Join(r.Ja, ""))
+		if i == 0 {
+			same = ""
 		}
-		if i > 0 {
-			first := strings.Join(c.Rows[0].Ja, "")
-			recap := []string{first + " = " + c.Rows[0].English}
-			if _, _, err := Fit(recap, recapBox, 62, 46); err != nil {
-				recap = c.Rows[0].Ja // too long with its meaning
+		big(r, same, card, to)
+		animated(card+r.At+0.15, to, r.Sound, soundTop, soundBox, 80, 40, `{\fad(180,0)}`)
+		animated(card+r.MeansAt, to, EnglishPieces(r.English), englishTop, englishBox, 100, 54, slam(60))
+		groups := phrases(r.Says)
+		for n, g := range groups {
+			until := to
+			if n+1 < len(groups) {
+				until = card + groups[n+1][0].At
 			}
-			text(card+r.At, to, recap, recapTop, recapBox, 62, 40, "", ja)
-		}
-		text(from, to, r.Sound, soundTop, soundBox, 78, 46, "", "")
-		text(from, to, EnglishPieces(r.English), englishTop, englishBox, 92, 54, "", "")
-		if r.Explain != "" {
-			text(from, to, EnglishPieces(r.Explain), explainTop, explainBox, 72, 46, "", "")
+			pop(g, card, until, sayTop, sayBox, 104, 50, white)
 		}
 	}
 
 	text(slow, question, EnglishPieces(c.English), hookTop, hookBox, 72, 44, "", "")
 	text(slow, question, c.Line, capTop, capBox, 84, 60, "", c.Surface)
-	text(question, end, EnglishPieces(c.Question), capTop, capBox, 80, 50, yellow, "")
+	pop(c.QuestionSays, question, end, capTop, capBox, 80, 50, white)
 	return b.String(), firstErr
 }
 
@@ -205,9 +329,10 @@ func (c Clip) Args(assPath, fontsDir, out string) []string {
 		"[bg]" + blurred + "[blur]",
 		// 4:3 and cinema pictures keep their shape
 		fmt.Sprintf("[fg]scale=1080:%d:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1[frame]", frameEnd-frameTop),
-		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2:enable='lt(t,%.3f)+gte(t,%.3f)'[scenes]", (frameTop+frameEnd)/2, c.sceneLen(), c.sceneLen()+c.CardTime), // the board hides the picture
+		fmt.Sprintf("[blur][frame]overlay=(W-w)/2:%d-h/2:enable='lt(t,%.3f)+gte(t,%.3f)'[scenes]", (frameTop+frameEnd)/2, c.sceneLen(), c.sceneLen()+c.CardTime),
+		fmt.Sprintf("[scenes]drawbox=w=iw:h=ih:t=fill:color=%s:enable='gte(t,%.3f)*lt(t,%.3f)'[board]", boardColor, c.sceneLen(), c.sceneLen()+c.CardTime),
 		fmt.Sprintf("[6:v]setpts=PTS-STARTPTS+%.3f/TB[teach]", c.sceneLen()),
-		fmt.Sprintf("[scenes][teach]overlay=(W-w)/2:%d:eof_action=pass:enable='gte(t,%.3f)*lt(t,%.3f)'[lesson]", cardTeachTop, c.sceneLen(), c.sceneLen()+c.CardTime),
+		fmt.Sprintf("[board][teach]overlay=(W-w)/2:%d:eof_action=pass:enable='gte(t,%.3f)*lt(t,%.3f)'[lesson]", pictureTop, c.sceneLen(), c.sceneLen()+c.CardTime),
 	}
 	picture, sound := "[lesson]", "[a]"
 	if c.Teacher != "" { // he stands in front of one still picture of the scene, blurred

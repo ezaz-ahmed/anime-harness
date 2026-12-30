@@ -63,3 +63,13 @@ func TestPhrasesComeOnTop(t *testing.T) {
 		t.Errorf("got %d clips", len(got))
 	}
 }
+
+// The teacher keeps the same outfit in the opening and at the board.
+func TestOutfitInEveryAct(t *testing.T) {
+	j := job{outfit: 5}
+	j.clip.Teacher = "thank you"
+	acts := j.acts()
+	if len(acts) != 2 || acts[0].Outfit != 5 || acts[1].Outfit != 5 {
+		t.Errorf("%+v", acts)
+	}
+}

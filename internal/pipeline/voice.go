@@ -29,7 +29,21 @@ type speech struct {
 type spoken struct {
 	Parts  []part    `json:"parts"`
 	Starts []float64 `json:"starts"`
-	Length float64   `json:"length"`
+	Words  [][]struct {
+		Text string  `json:"text"`
+		At   float64 `json:"at"`
+	} `json:"words"` // for each part
+	Length float64 `json:"length"`
+}
+
+// words lists the spoken words of the parts from first up to, not including, last.
+func (s spoken) words(first, last int) (out []render.Word) {
+	for i := first; i < last; i++ {
+		for _, w := range s.Words[i] {
+			out = append(out, render.Word{Text: w.Text, At: w.At, Japanese: s.Parts[i].Kana != ""})
+		}
+	}
+	return out
 }
 
 // applyNote checks the hand-written note and puts the spoken meaning first on the card.
@@ -106,20 +120,25 @@ type act struct {
 	Seconds float64  `json:"seconds"`
 	Width   int      `json:"width"`
 	Rise    bool     `json:"rise"`
+	Outfit  int      `json:"outfit"` // from 1, starts again after the last one
 	Keys    [][2]any `json:"keys"`
+
+	Top      int      `json:"top"`
+	Pictures [][2]any `json:"pictures"`
 }
 
 func (j job) acts() []act {
 	c := j.clip
-	card := act{Voice: c.CardVoice, Out: c.CardFrames, Seconds: c.CardTime, Width: render.CardTeacher, Rise: true}
+	card := act{Voice: c.CardVoice, Out: c.CardFrames, Seconds: c.CardTime, Width: render.CardTeacher, Rise: true, Outfit: j.outfit, Top: render.CardTeacherTop}
 	for _, r := range c.Rows { // he points at each new row, then explains it
 		card.Keys = append(card.Keys, [2]any{r.At, "point"}, [2]any{r.At + 2.2, "talk"})
+		card.Pictures = append(card.Pictures, [2]any{r.At, r.Picture})
 	}
 	card.Keys = append(card.Keys, [2]any{c.CardTime - 0.6, "laugh"})
 	out := []act{card}
 	if c.Teacher != "" {
-		out = append(out, act{c.TeacherVoice, c.TeacherFrames, c.TeacherTime, 1080, true,
-			[][2]any{{0, "surprised"}, {0.6, "talk"}, {c.TeacherPointAt - 0.1, "point"}}})
+		out = append(out, act{Voice: c.TeacherVoice, Out: c.TeacherFrames, Seconds: c.TeacherTime, Width: 1080, Rise: true, Outfit: j.outfit,
+			Keys: [][2]any{{0, "surprised"}, {0.6, "talk"}, {c.TeacherPointAt - 0.1, "point"}}})
 	}
 	return out
 }
@@ -148,7 +167,7 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		}
 		for _, s := range texts {
 			var old spoken
-			if force || !exists(s.Out) || ReadJSON(s.Out+".json", &old) != nil || !reflect.DeepEqual(old.Parts, s.Parts) {
+			if force || !exists(s.Out) || ReadJSON(s.Out+".json", &old) != nil || !reflect.DeepEqual(old.Parts, s.Parts) || len(old.Words) != len(s.Parts) {
 				todo = append(todo, s)
 			}
 		}
@@ -174,8 +193,16 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 		}
 		c.CardTime, c.QuestionTime = card.Length+0.5, question.Length+0.8
 		_, first := jobs[i].lesson.cardSpeech()
+		first = append(first, len(card.Parts))
 		for n := range c.Rows {
-			c.Rows[n].At = card.Starts[first[n]]
+			r, at := &c.Rows[n], first[n] // the parts of a row: the Japanese, "means, ...", the explanation
+			r.At, r.MeansAt, r.Says = card.Starts[at], card.Words[at+1][1].At, card.words(at+2, first[n+1])
+		}
+		c.QuestionSays = question.words(0, len(question.Parts))
+		for n := range c.QuestionSays {
+			if c.QuestionSays[n].Japanese {
+				c.QuestionSays[n].Text = "“" + jobs[i].lesson.Romaji + "”" // easier to read than kanji
+			}
 		}
 		if c.Teacher != "" {
 			var teacher spoken
@@ -183,6 +210,11 @@ func addVoices(ctx context.Context, jobs []job, dir string, force bool) error {
 				return err
 			}
 			c.TeacherTime, c.TeacherPointAt = math.Ceil(teacher.Length*30)/30, teacher.Starts[1] // whole frames
+			asks, phrase := teacher.words(0, 1), teacher.words(1, 2)
+			asks[len(asks)-1].Text = strings.TrimRight(asks[len(asks)-1].Text, ",")
+			phrase[0].Text = "“" + phrase[0].Text
+			phrase[len(phrase)-1].Text = strings.TrimRight(phrase[len(phrase)-1].Text, "?") + "”"
+			c.TeacherSays, c.TeacherPhrase = append(asks, phrase...), len(asks)
 		}
 		if short := 15.1 - c.Length(); short > 0 {
 			c.QuestionTime += min(short, 3) // a little more time to think of an answer

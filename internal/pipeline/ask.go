@@ -192,10 +192,7 @@ func findSense(c Candidate, j judged) (ja.Sense, *ja.Entry, error) {
 // The 4B model copied the examples and invented facts about the scene, so code builds
 // both from the dictionary meaning.
 func writeTexts(l *Lesson) error {
-	if l.Hook == "" && l.Teacher != "" {
-		l.Hook = "Listen for it in this scene" // the teacher has already asked how to say it
-	}
-	if l.Hook == "" {
+	if l.Hook == "" && l.Teacher == "" { // the teacher asks it himself
 		l.Hook = fmt.Sprintf("How to say “%s” in Japanese", l.spokenMeaning())
 	}
 	if l.Question == "" {

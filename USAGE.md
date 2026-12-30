@@ -104,14 +104,16 @@ Add it to `lessons/phrases.json`. The harness looks for it in every show and use
 {
   "teacher": "leave it to me",
   "rows": [
-    { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "leave it to me", "explain": "A bold line for a hero." },
-    { "ja": "任せてください", "kana": "まかせて ください", "english": "please leave it to me", "explain": "The polite way." }
+    { "ja": "俺に任せろ", "kana": "おれ に まかせろ", "english": "leave it to me", "explain": "A bold line for a hero.", "icon": "🦸" },
+    { "ja": "任せてください", "kana": "まかせて ください", "english": "please leave it to me", "explain": "The polite way.", "icon": "💼" }
   ]
 }
 ```
 
 - The first row is the phrase, spelled as it is in the show. To find lines, look at `ja` in `data/myshow/ep01/lines.json`.
 - The other rows take it apart, or compare it with a polite or casual version. Use 2 or 3, so the clip stays under 45 seconds.
+- `icon` is the picture on the board, any emoji. For words, it is `icon` and `exampleIcon` in `lessons/notes.json`.
+- Write Japanese inside `explain` as `{俺|おれ}`. The Japanese voice says it, and that part of the text on the board grows.
 - Nothing checks the meanings here, so look them up in a dictionary.
 - These clips come on top of `--clips`.
 

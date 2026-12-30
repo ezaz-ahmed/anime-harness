@@ -21,14 +21,16 @@ Code runs the pipeline. The LLM only makes creative choices. Dictionary facts co
 | Part | On screen | Sound |
 |---|---|---|
 | Teacher, 0-4 s | The animated teacher pops up in front of a blurred still of the scene, then points at the phrase | Voice: "Want to know how Japanese people say 'I'd like to thank you'?" |
-| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles, short title above | Original |
-| Board | The picture is hidden. One Japanese text at a time, very large, with kana and romaji, meaning and one sentence of explanation. From the second text on, the first stays small at the top to compare. The teacher stands below and explains | Voice: "orei means thanks", when to use it, then "orei o iu means to say thank you" and how the two differ |
+| Scene | Opens on the strong line itself, no preview, and runs 2-3 s past it. English subtitles. A short title above only when the teacher did not open the clip | Original |
+| Board | A plain dark blue screen. One Japanese text at a time: an emoji picture, the text very large, kana and romaji, the meaning. The text zooms in when he says it, and a part of it grows each time he says that part. No paragraph of explanation: his words appear as subtitles. The teacher stands below and explains | Voice: "orei means thanks", when to use it, then "orei o iu means to say thank you" and how the two differ |
 | Slow replay | The line again, slower: Japanese with the word highlighted, English above | Original, slowed |
 | Question | "Can you use "tsuyoi" in a sentence?" | Voice |
 
+Everything the teacher says is shown word by word, two or three words at a time, each word popping in yellow at the moment it is spoken. The times come from Kokoro.
+
 The teacher explains the board in every clip. He opens a word clip only when it has a `teacher` phrase in `series/<name>.json`. Without one, the clip opens on the scene. Keep his part between 3 and 4 s.
 
-He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and a yellow hoodie. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
+He is one SVG drawn in code, `assets/teacher/teacher.svg`: a young man with messy black hair, teal eyes and 30 outfits (half-zip hoodies in many colors, jackets, school uniforms, turtlenecks, yukata), with no letters on them. The clip number picks the outfit. His poses are idle, talk, surprised, laugh and point. His mouth follows the loudness of the voice.
 
 The voice is a local TTS model (Kokoro): Fenrir (`am_fenrir`) for English, he is the teacher's voice in the whole clip, and a blend of 70% Kumo (`jm_kumo`) and 30% Alpha (`jf_alpha`) for Japanese words, which sounds like a young man.
 **`phrase`**: the same parts, but it teaches a set phrase (ありがとうございます) or a full sentence (俺は伝説の鍛冶職人だ). The board shows the whole phrase, then takes it apart or compares it with a polite or casual version. Phrases come from `lessons/phrases.json`, written by hand and shared by all shows. Code finds the clearest line that contains one. They come on top of the word clips, and the teacher always opens them.
@@ -150,7 +152,7 @@ I am learning Go. Prefer the standard library, small packages and clear code. Wh
 
 **Check.** Reject when: a cut lands inside a spoken word, length is outside 15 to 45 s, the word is not in the line, the caption does not match the audio after a WhisperX pass, the hook is over 8 words, or the text leaves the safe area.
 
-**Render.** 1080x1920, 30 fps, H.264 and AAC, about -14 LUFS. Original frame in the middle, blurred copy behind it, hook above, captions and word card below. Keep the top 14%, the bottom 35% and the right edge free of important text. Bundle one Japanese font with a license that allows video use.
+**Render.** 1080x1920, 30 fps, H.264 and AAC, about -14 LUFS. Original frame in the middle, blurred copy behind it, hook above, captions and word card below. Keep the top 14%, the bottom 35% and the right edge free of important text. Bundle one Japanese font with a license that allows video use. The emoji pictures use Noto Color Emoji from the system.
 
 **Export.** One folder per clip:
 

@@ -5,56 +5,72 @@
   "example": "きっと勝てる",
   "exampleKana": "きっと かてる",
   "exampleEnglish": "I'm sure you can win.",
-  "explain": "“{勝てる|かてる}” means can win. “{きっと}” adds: I'm sure."
+  "explain": "“{勝てる|かてる}” means can win. “{きっと}” adds: I'm sure.",
+  "icon": "💯",
+  "exampleIcon": "🏆"
  },
  "手伝う": {
   "use": "Use it when you help someone do a task.",
   "example": "母を手伝う",
   "exampleKana": "はは を てつだう",
   "exampleEnglish": "to help my mom",
-  "explain": "The person you help comes first, then “{手伝う|てつだう}”."
+  "explain": "The person you help comes first, then “{手伝う|てつだう}”.",
+  "icon": "🤝",
+  "exampleIcon": "👩‍🍳"
  },
  "お礼": {
   "use": "Use it for the thanks you give someone who was kind to you.",
   "example": "お礼を言う",
   "exampleKana": "おれい を いう",
   "exampleEnglish": "to say thank you",
-  "explain": "“{お礼|おれい}” is the thanks itself. Add “{言う|いう}”, to say, and you express it."
+  "explain": "“{お礼|おれい}” is the thanks itself. Add “{言う|いう}”, to say, and you express it.",
+  "icon": "🎁",
+  "exampleIcon": "🙇"
  },
  "作る": {
   "use": "Use it for making anything, from food to plans.",
   "example": "料理を作る",
   "exampleKana": "りょうり を つくる",
   "exampleEnglish": "to cook a meal",
-  "explain": "“{料理|りょうり}” means cooking or food. In Japanese, you make it."
+  "explain": "“{料理|りょうり}” means cooking or food. In Japanese, you make it.",
+  "icon": "🔨",
+  "exampleIcon": "🍳"
  },
  "新しい": {
   "use": "Use it for anything new, like clothes, friends, or ideas.",
   "example": "新しい靴",
   "exampleKana": "あたらしい くつ",
   "exampleEnglish": "new shoes",
-  "explain": "Put “{新しい|あたらしい}” right before the thing, just like new in English."
+  "explain": "Put “{新しい|あたらしい}” right before the thing, just like new in English.",
+  "icon": "✨",
+  "exampleIcon": "👟"
  },
  "ちょっと": {
   "use": "Use it for a small amount, or to make a request sound softer.",
   "example": "ちょっと待って",
   "exampleKana": "ちょっと まって",
   "exampleEnglish": "wait a moment",
-  "explain": "“{待って|まって}” means wait. With “{ちょっと}” it sounds softer."
+  "explain": "“{待って|まって}” means wait. With “{ちょっと}” it sounds softer.",
+  "icon": "🤏",
+  "exampleIcon": "✋"
  },
  "口": {
   "use": "Use it for your mouth, and also for the way someone talks.",
   "example": "口を開けて",
   "exampleKana": "くち を あけて",
   "exampleEnglish": "open your mouth",
-  "explain": "“{開けて|あけて}” asks someone to open something. A dentist may say this."
+  "explain": "“{開けて|あけて}” asks someone to open something. A dentist may say this.",
+  "icon": "👄",
+  "exampleIcon": "😮"
  },
  "強い": {
   "use": "Use it for strong people, strong power, or strong feelings.",
   "example": "強い人",
   "exampleKana": "つよい ひと",
   "exampleEnglish": "a strong person",
-  "explain": "“{人|ひと}” means person. The describing word goes first, like in English."
+  "explain": "“{人|ひと}” means person. The describing word goes first, like in English.",
+  "icon": "💪",
+  "exampleIcon": "🏋️"
  },
  "集める": {
   "say": "to gather",
@@ -62,63 +78,81 @@
   "example": "切手を集める",
   "exampleKana": "きって を あつめる",
   "exampleEnglish": "to collect stamps",
-  "explain": "“{切手|きって}” means stamp. The thing you collect comes first."
+  "explain": "“{切手|きって}” means stamp. The thing you collect comes first.",
+  "icon": "🧺",
+  "exampleIcon": "📮"
  },
  "入る": {
   "use": "Use it when you join a team or a club. It also means to enter a place.",
   "example": "クラブに入る",
   "exampleKana": "くらぶ に はいる",
   "exampleEnglish": "to join a club",
-  "explain": "The club or place comes first, then “{入る|はいる}”."
+  "explain": "The club or place comes first, then “{入る|はいる}”.",
+  "icon": "🚪",
+  "exampleIcon": "⚽"
  },
  "覚える": {
   "use": "Use it when you learn something and keep it in your memory.",
   "example": "名前を覚える",
   "exampleKana": "なまえ を おぼえる",
   "exampleEnglish": "to remember a name",
-  "explain": "“{名前|なまえ}” means name. You can also use this for new words."
+  "explain": "“{名前|なまえ}” means name. You can also use this for new words.",
+  "icon": "🧠",
+  "exampleIcon": "📛"
  },
  "失礼": {
   "use": "Say it politely when you enter or leave a room.",
   "example": "お先に失礼します",
   "exampleKana": "おさき に しつれいします",
   "exampleEnglish": "excuse me for leaving first",
-  "explain": "“{お先に|おさきに}” means ahead of you. People say this when they leave work first."
+  "explain": "“{お先に|おさきに}” means ahead of you. People say this when they leave work first.",
+  "icon": "🙇",
+  "exampleIcon": "👋"
  },
  "負ける": {
   "use": "Use it when you lose a game or a fight.",
   "example": "試合に負ける",
   "exampleKana": "しあい に まける",
   "exampleEnglish": "to lose a match",
-  "explain": "“{試合|しあい}” means match. The thing you lose comes first."
+  "explain": "“{試合|しあい}” means match. The thing you lose comes first.",
+  "icon": "😞",
+  "exampleIcon": "🥊"
  },
  "どう": {
   "use": "Use it to ask how something is, or how to do it.",
   "example": "どうですか",
   "exampleKana": "どうですか",
   "exampleEnglish": "How is it?",
-  "explain": "Add “{ですか}” and it becomes a full, polite question."
+  "explain": "Add “{ですか}” and it becomes a full, polite question.",
+  "icon": "🤔",
+  "exampleIcon": "❓"
  },
  "今度": {
   "use": "It can mean this time or next time. The situation tells you which.",
   "example": "今度こそ",
   "exampleKana": "こんどこそ",
   "exampleEnglish": "this time for sure",
-  "explain": "“{こそ}” makes the word before it stronger. This time, for sure!"
+  "explain": "“{こそ}” makes the word before it stronger. This time, for sure!",
+  "icon": "📅",
+  "exampleIcon": "🔥"
  },
  "かける": {
   "use": "Use it when you spend time or money on something.",
   "example": "時間をかける",
   "exampleKana": "じかん を かける",
   "exampleEnglish": "to spend time",
-  "explain": "“{時間|じかん}” means time. Swap in “{お金|おかね}”, money, and you spend money."
+  "explain": "“{時間|じかん}” means time. Swap in “{お金|おかね}”, money, and you spend money.",
+  "icon": "💸",
+  "exampleIcon": "⏳"
  },
  "大人": {
   "use": "Use it for anyone who is grown up.",
   "example": "大人になる",
   "exampleKana": "おとな に なる",
   "exampleEnglish": "to become an adult",
-  "explain": "“{なる}” means to become. It works for jobs too."
+  "explain": "“{なる}” means to become. It works for jobs too.",
+  "icon": "🧑‍💼",
+  "exampleIcon": "🌱"
  },
  "高い": {
   "say": "expensive",
@@ -126,70 +160,90 @@
   "example": "高い時計",
   "exampleKana": "たかい とけい",
   "exampleEnglish": "an expensive watch",
-  "explain": "“{時計|とけい}” means watch or clock. A watch isn't tall, so it means the price."
+  "explain": "“{時計|とけい}” means watch or clock. A watch isn't tall, so it means the price.",
+  "icon": "💰",
+  "exampleIcon": "⌚"
  },
  "素晴らしい": {
   "use": "Use it when something really impresses you.",
   "example": "素晴らしい景色",
   "exampleKana": "すばらしい けしき",
   "exampleEnglish": "a wonderful view",
-  "explain": "“{景色|けしき}” means view. The describing word goes first."
+  "explain": "“{景色|けしき}” means view. The describing word goes first.",
+  "icon": "🤩",
+  "exampleIcon": "🏞️"
  },
  "役に立つ": {
   "use": "Use it for things or people that help you.",
   "example": "役に立つ本",
   "exampleKana": "やくにたつ ほん",
   "exampleEnglish": "a useful book",
-  "explain": "“{本|ほん}” means book. The whole phrase goes before it to describe it."
+  "explain": "“{本|ほん}” means book. The whole phrase goes before it to describe it.",
+  "icon": "🛠️",
+  "exampleIcon": "📖"
  },
  "黒": {
   "use": "Use it as the name of the color.",
   "example": "黒が好き",
   "exampleKana": "くろ が すき",
   "exampleEnglish": "I like black",
-  "explain": "“{好き|すき}” means you like it. Swap in any other color."
+  "explain": "“{好き|すき}” means you like it. Swap in any other color.",
+  "icon": "⚫",
+  "exampleIcon": "🖤"
  },
  "息子": {
   "use": "Use it when you talk about your own son.",
   "example": "息子が二人いる",
   "exampleKana": "むすこ が ふたり いる",
   "exampleEnglish": "I have two sons",
-  "explain": "“{二人|ふたり}” means two people. “{いる}” is for people and animals."
+  "explain": "“{二人|ふたり}” means two people. “{いる}” is for people and animals.",
+  "icon": "👦",
+  "exampleIcon": "👬"
  },
  "友達": {
   "use": "Use it for any friend, close or not.",
   "example": "友達と遊ぶ",
   "exampleKana": "ともだち と あそぶ",
   "exampleEnglish": "to hang out with friends",
-  "explain": "“{遊ぶ|あそぶ}” means to play. Adults use it for hanging out too."
+  "explain": "“{遊ぶ|あそぶ}” means to play. Adults use it for hanging out too.",
+  "icon": "🧑‍🤝‍🧑",
+  "exampleIcon": "🎮"
  },
  "捕まえる": {
   "use": "Use it when you catch a person or an animal.",
   "example": "魚を捕まえる",
   "exampleKana": "さかな を つかまえる",
   "exampleEnglish": "to catch a fish",
-  "explain": "“{魚|さかな}” means fish. The thing you catch comes first."
+  "explain": "“{魚|さかな}” means fish. The thing you catch comes first.",
+  "icon": "🪤",
+  "exampleIcon": "🐟"
  },
  "面白い": {
   "use": "Use it for things that are fun, interesting, or funny.",
   "example": "面白い映画",
   "exampleKana": "おもしろい えいが",
   "exampleEnglish": "an interesting movie",
-  "explain": "“{映画|えいが}” means movie. Swap in “{本|ほん}” for an interesting book."
+  "explain": "“{映画|えいが}” means movie. Swap in “{本|ほん}” for an interesting book.",
+  "icon": "😆",
+  "exampleIcon": "🎬"
  },
  "家族": {
   "use": "Use it when you talk about your own family.",
   "example": "家族と旅行する",
   "exampleKana": "かぞく と りょこう する",
   "exampleEnglish": "to travel with my family",
-  "explain": "“{旅行する|りょこう する}” means to travel. The people you go with come first."
+  "explain": "“{旅行する|りょこう する}” means to travel. The people you go with come first.",
+  "icon": "👨‍👩‍👧‍👦",
+  "exampleIcon": "✈️"
  },
  "住む": {
   "use": "Use it to say where someone lives.",
   "example": "東京に住む",
   "exampleKana": "とうきょう に すむ",
   "exampleEnglish": "to live in Tokyo",
-  "explain": "The place comes first, then “{住む|すむ}”. Swap in your own city."
+  "explain": "The place comes first, then “{住む|すむ}”. Swap in your own city.",
+  "icon": "🏠",
+  "exampleIcon": "🗼"
  },
  "手": {
   "say": "hand",
@@ -197,112 +251,144 @@
   "example": "手を洗う",
   "exampleKana": "て を あらう",
   "exampleEnglish": "to wash your hands",
-  "explain": "“{洗う|あらう}” means to wash. You don't need to say whose hands."
+  "explain": "“{洗う|あらう}” means to wash. You don't need to say whose hands.",
+  "icon": "✋",
+  "exampleIcon": "🧼"
  },
  "休む": {
   "use": "Use it when you rest, or take a day off.",
   "example": "少し休む",
   "exampleKana": "すこし やすむ",
   "exampleEnglish": "to rest a little",
-  "explain": "“{少し|すこし}” means a little. Put it before the action."
+  "explain": "“{少し|すこし}” means a little. Put it before the action.",
+  "icon": "😴",
+  "exampleIcon": "🛋️"
  },
  "光": {
   "use": "Use it for light you can see, like sunlight.",
   "example": "月の光",
   "exampleKana": "つき の ひかり",
   "exampleEnglish": "moonlight",
-  "explain": "“{月|つき}” means moon. So this is the light of the moon."
+  "explain": "“{月|つき}” means moon. So this is the light of the moon.",
+  "icon": "💡",
+  "exampleIcon": "🌙"
  },
  "帰る": {
   "use": "Use it when someone leaves to go back home.",
   "example": "もう帰ります",
   "exampleKana": "もう かえります",
   "exampleEnglish": "I'm leaving now",
-  "explain": "“{帰ります|かえります}” is the polite form of “{帰る|かえる}”."
+  "explain": "“{帰ります|かえります}” is the polite form of “{帰る|かえる}”.",
+  "icon": "🏠",
+  "exampleIcon": "👋"
  },
  "次": {
   "use": "Use it for whatever comes next.",
   "example": "次の駅",
   "exampleKana": "つぎ の えき",
   "exampleEnglish": "the next station",
-  "explain": "“{駅|えき}” means station. You'll hear this on trains."
+  "explain": "“{駅|えき}” means station. You'll hear this on trains.",
+  "icon": "➡️",
+  "exampleIcon": "🚉"
  },
  "約束": {
   "use": "Use it for a promise, or a plan to meet someone.",
   "example": "約束を守る",
   "exampleKana": "やくそく を まもる",
   "exampleEnglish": "to keep a promise",
-  "explain": "“{守る|まもる}” means to protect. In Japanese, you protect a promise."
+  "explain": "“{守る|まもる}” means to protect. In Japanese, you protect a promise.",
+  "icon": "🤙",
+  "exampleIcon": "🤝"
  },
  "男": {
   "use": "Use it for a man. On its own, it can sound a little blunt.",
   "example": "男の人",
   "exampleKana": "おとこ の ひと",
   "exampleEnglish": "the polite way to say man",
-  "explain": "“{人|ひと}” means person. Adding it sounds more polite."
+  "explain": "“{人|ひと}” means person. Adding it sounds more polite.",
+  "icon": "👨",
+  "exampleIcon": "🧍‍♂️"
  },
  "しっかり": {
   "use": "Use it when you do something firmly or properly.",
   "example": "しっかり持って",
   "exampleKana": "しっかり もって",
   "exampleEnglish": "hold it tight",
-  "explain": "“{持って|もって}” asks someone to hold something. “{しっかり}” says how."
+  "explain": "“{持って|もって}” asks someone to hold something. “{しっかり}” says how.",
+  "icon": "✊",
+  "exampleIcon": "🧗"
  },
  "もちろん": {
   "use": "Use it to say yes with confidence.",
   "example": "もちろんいいよ",
   "exampleKana": "もちろん いいよ",
   "exampleEnglish": "of course it's okay",
-  "explain": "“{いいよ}” means it's okay. Together they sound warm and friendly."
+  "explain": "“{いいよ}” means it's okay. Together they sound warm and friendly.",
+  "icon": "👍",
+  "exampleIcon": "😊"
  },
  "どうして": {
   "use": "Use it when you want to know the reason.",
   "example": "どうして泣いてるの",
   "exampleKana": "どうして ないてるの",
   "exampleEnglish": "Why are you crying?",
-  "explain": "“{泣いてる|ないてる}” means crying. The question word goes first."
+  "explain": "“{泣いてる|ないてる}” means crying. The question word goes first.",
+  "icon": "❓",
+  "exampleIcon": "😢"
  },
  "紹介": {
   "use": "Use it when you introduce someone to other people.",
   "example": "友達を紹介する",
   "exampleKana": "ともだち を しょうかい する",
   "exampleEnglish": "to introduce a friend",
-  "explain": "“{紹介|しょうかい}” is an introduction. Add “{する}”, to do, and it's an action."
+  "explain": "“{紹介|しょうかい}” is an introduction. Add “{する}”, to do, and it's an action.",
+  "icon": "🙋",
+  "exampleIcon": "🧑‍🤝‍🧑"
  },
  "服": {
   "use": "Use it for the clothes you wear.",
   "example": "服を買う",
   "exampleKana": "ふく を かう",
   "exampleEnglish": "to buy clothes",
-  "explain": "“{買う|かう}” means to buy. The thing you buy comes first."
+  "explain": "“{買う|かう}” means to buy. The thing you buy comes first.",
+  "icon": "👕",
+  "exampleIcon": "🛍️"
  },
  "大丈夫": {
   "use": "Use it to ask if someone is okay, or to say that you're fine.",
   "example": "大丈夫ですか",
   "exampleKana": "だいじょうぶですか",
   "exampleEnglish": "Are you okay?",
-  "explain": "“{ですか}” makes it a polite question. Friends can leave it out."
+  "explain": "“{ですか}” makes it a polite question. Friends can leave it out.",
+  "icon": "👌",
+  "exampleIcon": "🩹"
  },
  "聞く": {
   "use": "Use it when you listen to something. It also means to ask.",
   "example": "音楽を聞く",
   "exampleKana": "おんがく を きく",
   "exampleEnglish": "to listen to music",
-  "explain": "“{音楽|おんがく}” means music. The thing you listen to comes first."
+  "explain": "“{音楽|おんがく}” means music. The thing you listen to comes first.",
+  "icon": "👂",
+  "exampleIcon": "🎧"
  },
  "用意": {
   "use": "Use it when you get something ready.",
   "example": "朝ご飯を用意する",
   "exampleKana": "あさごはん を ようい する",
   "exampleEnglish": "to prepare breakfast",
-  "explain": "“{用意|ようい}” is preparation. Add “{する}”, to do, and it's an action."
+  "explain": "“{用意|ようい}” is preparation. Add “{する}”, to do, and it's an action.",
+  "icon": "🎒",
+  "exampleIcon": "🍞"
  },
  "頭": {
   "use": "Use it for your head, and also to say how smart someone is.",
   "example": "頭がいい",
   "exampleKana": "あたま が いい",
   "exampleEnglish": "to be smart",
-  "explain": "“{いい}” means good. A good head means a smart person."
+  "explain": "“{いい}” means good. A good head means a smart person.",
+  "icon": "🙂",
+  "exampleIcon": "🧠"
  },
  "力": {
   "say": "strength",
@@ -310,41 +396,53 @@
   "example": "力を貸して",
   "exampleKana": "ちから を かして",
   "exampleEnglish": "lend me your strength",
-  "explain": "“{貸して|かして}” means lend me. It's a strong way to ask for help."
+  "explain": "“{貸して|かして}” means lend me. It's a strong way to ask for help.",
+  "icon": "💪",
+  "exampleIcon": "🫴"
  },
  "やっと": {
   "use": "Use it when something happens after a long wait.",
   "example": "やっと終わった",
   "exampleKana": "やっと おわった",
   "exampleEnglish": "It's finally over.",
-  "explain": "“{終わった|おわった}” means it ended. “{やっと}” adds: after a long wait."
+  "explain": "“{終わった|おわった}” means it ended. “{やっと}” adds: after a long wait.",
+  "icon": "😮‍💨",
+  "exampleIcon": "🏁"
  },
  "見つける": {
   "use": "Use it when you find something you were looking for.",
   "example": "仕事を見つける",
   "exampleKana": "しごと を みつける",
   "exampleEnglish": "to find a job",
-  "explain": "“{仕事|しごと}” means job or work. The thing you find comes first."
+  "explain": "“{仕事|しごと}” means job or work. The thing you find comes first.",
+  "icon": "🔍",
+  "exampleIcon": "💼"
  },
  "指輪": {
   "use": "Use it for a ring you wear on your finger.",
   "example": "指輪をつける",
   "exampleKana": "ゆびわ を つける",
   "exampleEnglish": "to put on a ring",
-  "explain": "“{つける}” means to put on. Use it for rings and other accessories."
+  "explain": "“{つける}” means to put on. Use it for rings and other accessories.",
+  "icon": "💍",
+  "exampleIcon": "💍"
  },
  "一番": {
   "use": "Put it before a word to say the most.",
   "example": "一番好き",
   "exampleKana": "いちばん すき",
   "exampleEnglish": "I like it the most",
-  "explain": "“{好き|すき}” means you like it. “{一番|いちばん}” makes it your favorite."
+  "explain": "“{好き|すき}” means you like it. “{一番|いちばん}” makes it your favorite.",
+  "icon": "🥇",
+  "exampleIcon": "❤️"
  },
  "いつも": {
   "use": "Use it for things that happen all the time.",
   "example": "いつもありがとう",
   "exampleKana": "いつも ありがとう",
   "exampleEnglish": "Thank you, as always.",
-  "explain": "“{ありがとう}” means thanks. Together, you thank someone for all they do."
+  "explain": "“{ありがとう}” means thanks. Together, you thank someone for all they do.",
+  "icon": "🔁",
+  "exampleIcon": "💐"
  }
 }

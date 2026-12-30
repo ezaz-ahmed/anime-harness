@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="teacher" viewBox="0 -80 1080 1480" role="img" aria-label="Anime teacher with messy black hair, teal eyes and a yellow hoodie">
-<!-- Rig: teacher.draw(pose) sets one pose, teacher.at(keys, t, mouth) blends poses over time. Opened alone, it plays every expression. -->
+<svg xmlns="http://www.w3.org/2000/svg" id="teacher" viewBox="0 -80 1080 1480" role="img" aria-label="Anime teacher with messy black hair, teal eyes and changing outfits">
+<!-- Rig: teacher.draw(pose) sets one pose, teacher.at(keys, t, mouth) blends poses over time,
+     teacher.wear(n) puts on outfit n. Opened alone, it plays every expression and outfit. -->
 <defs>
   <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04343f"/><stop offset=".5" stop-color="#0a9aa0"/><stop offset="1" stop-color="#7df5d6"/></linearGradient>
   <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2c3f"/><stop offset="1" stop-color="#12121b"/></linearGradient>
-  <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc93a"/><stop offset="1" stop-color="#ffc93a"/></linearGradient>
   <clipPath id="faceClip"><path id="faceP" d="M348 470C346 600 372 668 436 722C478 756 512 776 540 776C568 776 602 756 644 722C708 668 734 600 732 470C730 330 640 270 540 270C440 270 350 330 348 470Z"/></clipPath>
   <clipPath id="eyeL"><path id="eyeLc"/></clipPath><clipPath id="eyeR"><path id="eyeRc"/></clipPath><clipPath id="mouthC"><path id="mouthCp"/></clipPath>
   <path id="fringe" d="M318 612Q288 470 330 380Q384 236 540 232Q700 238 752 380Q790 480 762 612Q754 560 736 522Q728 470 708 432Q708 482 688 522Q672 456 632 414Q636 470 612 512Q588 446 544 412Q556 478 530 530Q496 480 486 416Q472 470 424 518Q424 462 432 420Q404 482 362 516Q346 560 318 612Z"/>
@@ -11,24 +11,10 @@
 <style>
   .o{stroke:#2a1720;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
   .l{fill:none;stroke:#2a1720;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-  .f{fill:none;stroke:#c47d0c;stroke-width:7;stroke-linecap:round}
   .n{fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <g id="all">
-  <g id="body">
-    <path class="o" fill="#d98d12" d="M352 862Q372 748 540 752Q708 748 728 862Q700 940 540 948Q380 940 352 862Z"/>
-    <path class="o" fill="url(#hood)" d="M268 1010Q290 912 420 880L660 880Q790 912 812 1010L836 1440L244 1440Z"/>
-    <path fill="#eda51c" d="M690 890Q790 920 809 1010L832 1440L742 1440Q770 1160 690 890Z"/>
-    <path class="o" fill="#f6bd98" d="M480 720L480 850Q506 902 540 906Q574 902 600 850L600 720Z"/>
-    <path fill="#dd8f72" d="M480 745Q540 810 600 745L600 800Q540 846 480 796Z"/>
-    <path class="o" fill="#fff6ea" d="M462 846Q500 926 540 932Q580 926 618 846L634 872Q596 960 540 966Q484 960 446 872Z"/>
-    <path class="o" fill="url(#hood)" d="M392 842Q360 890 398 936Q450 996 536 1012Q470 940 466 846Q430 826 392 842Z"/>
-    <path class="o" fill="#ffc93a" d="M688 842Q720 890 682 936Q630 996 544 1012Q610 940 614 846Q650 826 688 842Z"/>
-    <path class="f" d="M300 1180Q330 1210 322 1270M784 1170Q750 1210 760 1270"/>
-    <g id="strings"><path class="n" stroke="#2a1720" stroke-width="19" d="M474 976Q466 1040 476 1096M606 976Q616 1036 604 1078"/><path class="n" stroke="#fff6ea" stroke-width="9" d="M474 976Q466 1040 476 1096M606 976Q616 1036 604 1078"/></g>
-    <circle class="o" cx="540" cy="1212" r="92" fill="#fff6ea"/>
-    <path id="kana" fill="#2a1720" d="M572.7 1188.2 556.2 1184.3C556.0 1186.3 555.5 1189.7 555.0 1192.4H552.5C545.9 1192.4 538.8 1193.3 532.4 1194.8L533.3 1182.5C549.9 1181.8 568.1 1180.2 581.3 1177.8L581.2 1162.1C566.3 1165.6 551.7 1167.3 535.2 1168.0L536.5 1160.6C537.1 1158.5 537.6 1156.1 538.4 1153.4L520.9 1153.0C521.0 1155.3 520.7 1158.5 520.6 1161.1L519.8 1168.4H514.4C506.1 1168.4 494.2 1167.3 489.5 1166.5L489.9 1182.2C496.2 1182.5 506.8 1183.0 513.8 1183.0H518.1C517.6 1188.6 517.2 1194.3 516.9 1200.1C498.0 1209.0 483.6 1227.2 483.6 1244.6C483.6 1258.3 492.0 1264.2 501.9 1264.2C509.1 1264.2 516.3 1262.1 522.9 1258.8L524.6 1264.4L540.2 1259.6C539.1 1256.4 538.0 1253.0 537.1 1249.6C547.4 1241.1 558.2 1226.9 565.5 1208.5C574.8 1212.1 579.6 1219.3 579.6 1227.4C579.6 1240.7 569.0 1253.9 542.9 1256.8L551.8 1271.0C585.1 1266.0 596.4 1247.5 596.4 1228.2C596.4 1212.5 585.9 1200.2 570.2 1195.1ZM550.5 1206.2C545.9 1217.1 539.9 1225.3 533.3 1231.9C532.4 1225.1 531.8 1217.8 531.8 1209.6V1209.2C537.1 1207.5 543.3 1206.3 550.5 1206.2ZM519.4 1243.3C514.5 1246.1 509.6 1247.7 505.8 1247.7C501.5 1247.7 499.6 1245.4 499.6 1241.1C499.6 1233.4 506.4 1223.1 516.5 1216.2C516.8 1225.5 517.9 1234.9 519.4 1243.3Z"/>
-  </g>
+  <g id="body"></g>
   <g id="armR"></g>
   <g id="head">
     <path class="o" fill="#1b1b28" d="M330 640L304 566L262 594Q276 520 266 476L214 480Q262 420 278 350L236 336Q310 290 344 236L326 180Q400 206 448 184L462 124Q516 172 566 172L632 122Q624 170 656 190L742 172Q712 216 738 246L820 262Q790 304 804 350L866 384Q816 420 816 474L856 532Q812 526 802 566L798 628L758 604L748 656Z"/>
@@ -93,6 +79,84 @@
   }
   const lines = (d, wide, color) => `<path class="n" d="${d}" stroke="#2a1720" stroke-width="${wide + 14}"/><path class="n" d="${d}" stroke="${color}" stroke-width="${wide}"/>`;
   const skin = "#ffd8b8";
+  // main: cloth. trim: strings, zip, stripes, tie or belt. inner: what he wears under it. sleeve: only when it differs. pattern: SVG on a 90x90 tile.
+  const hoodie = (name, main, trim, inner = "#fff6ea") => ({ name, cut: "hoodie", main, trim, inner });
+  const outfits = [
+    hoodie("gray hoodie", "#a3a7ae", "#f7f5f0"),
+    { name: "navy varsity jacket", cut: "varsity", main: "#2f4470", sleeve: "#f3ead8", trim: "#f2b632", inner: "#fff6ea" },
+    hoodie("espresso hoodie", "#6b4636", "#ecd9c0"),
+    { name: "indigo yukata", cut: "yukata", main: "#34508a", trim: "#d9a441", inner: "#fff6ea", pattern: `<path class="n" stroke="#9db8e6" stroke-width="5" d="M10 40a20 20 0 0 1 40 0M20 40a10 10 0 0 1 20 0M55 85a20 20 0 0 1 40 0M65 85a10 10 0 0 1 20 0"/>` },
+    hoodie("burgundy hoodie", "#8a2b3f", "#f1d9cf"),
+    { name: "denim jacket", cut: "jacket", main: "#5b83b0", trim: "#e9b565", inner: "#fff6ea" },
+    hoodie("cream hoodie", "#efe3cb", "#a77b52", "#7a5a45"),
+    { name: "navy school blazer", cut: "blazer", main: "#36476b", trim: "#b5394a", inner: "#ffffff" },
+    hoodie("forest hoodie", "#3f6b52", "#f0e6cf"),
+    { name: "rust turtleneck", cut: "turtleneck", main: "#c0603a", trim: "#f3d9b4" },
+    hoodie("navy hoodie", "#34486f", "#f7f5f0"),
+    { name: "burgundy varsity jacket", cut: "varsity", main: "#8f2f42", sleeve: "#e9e4da", trim: "#fff6ea", inner: "#4a4d57" },
+    hoodie("mustard hoodie", "#e8b23a", "#fff6ea"),
+    { name: "black school uniform", cut: "gakuran", main: "#454955", trim: "#f0c04a", inner: "#ffffff" },
+    hoodie("dusty blue hoodie", "#86a8c6", "#fff6ea"),
+    { name: "olive jacket", cut: "jacket", main: "#7a8050", trim: "#d8c58a", inner: "#4a4540" },
+    hoodie("charcoal hoodie", "#50545f", "#f0a23c"),
+    { name: "gray yukata", cut: "yukata", main: "#8d929c", trim: "#7b2f3f", inner: "#fff6ea", pattern: `<path class="n" stroke="#c6cad2" stroke-width="5" d="M15 0V90M29 0V90M60 0V90M74 0V90"/>` },
+    hoodie("sage hoodie", "#a5b795", "#fff6ea"),
+    { name: "cream turtleneck", cut: "turtleneck", main: "#efe4cf", trim: "#b98b5e" },
+    hoodie("terracotta hoodie", "#cf7650", "#fff1df"),
+    { name: "gray school blazer", cut: "blazer", main: "#8b909b", trim: "#2f4a7c", inner: "#ffffff" },
+    hoodie("lavender hoodie", "#a798c9", "#fff6ea"),
+    { name: "forest varsity jacket", cut: "varsity", main: "#35604c", sleeve: "#ecdcba", trim: "#ecdcba", inner: "#fff6ea" },
+    hoodie("dusty pink hoodie", "#dba0a2", "#fff6ea"),
+    { name: "green yukata", cut: "yukata", main: "#47765f", trim: "#e8dcc0", inner: "#fff6ea", pattern: `<path class="n" stroke="#a9ceb5" stroke-width="5" d="M12 28l12-12 12 12-12 12zM57 73l12-12 12 12-12 12z"/>` },
+    hoodie("teal hoodie", "#2f7f83", "#f7efdc"),
+    { name: "brown school blazer", cut: "blazer", main: "#7a5540", trim: "#3f6b52", inner: "#fff6ea" },
+    { name: "navy turtleneck", cut: "turtleneck", main: "#3b4e78", trim: "#dfe5f0" },
+    { name: "black jacket", cut: "jacket", main: "#474a54", trim: "#c9ccd4", inner: "#c64b4b" },
+  ];
+  let worn;
+  const shade = (hex, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  const both = html => html + `<g transform="translate(1080 0) scale(-1 1)">${html}</g>`; // the same on his other side
+  const buttons = (ys, color) => ys.map(y => `<circle class="o" stroke-width="5" cx="540" cy="${y}" r="15" fill="${color}"/>`).join("");
+  const neck = `<path class="o" fill="#f6bd98" d="M480 720L480 850Q506 902 540 906Q574 902 600 850L600 720Z"/><path fill="#dd8f72" d="M480 745Q540 810 600 745L600 800Q540 846 480 796Z"/>`;
+  const ring = color => `<path class="o" fill="${color}" d="M462 846Q500 926 540 932Q580 926 618 846L634 872Q596 960 540 966Q484 960 446 872Z"/>`;
+  const highCollar = color => `<path class="o" fill="${color}" d="M468 806Q540 858 612 806L630 896Q540 962 450 896Z"/>`;
+  const cuts = { // drawn on the plain torso; c: outfit, dark: its shadow colour, fold: its crease colour
+    hoodie: (c, dark, fold) => `<path class="o" fill="${c.inner}" d="M462 850L540 1070L618 850Z"/>` + neck + ring(c.inner) +
+      both(`<path class="o" fill="${c.main}" d="M392 842Q360 890 398 946Q450 1010 537 1082Q474 960 466 846Q430 826 392 842Z"/>`) +
+      `<path class="n" stroke="${fold}" stroke-width="5" stroke-dasharray="14 10" d="M510 1086V1236H570V1086"/><path class="n" stroke="#2a1720" stroke-width="20" d="M540 1080V1208"/>
+      <path stroke="#d9dce2" stroke-width="10" stroke-dasharray="6 6" d="M540 1080V1212"/><path class="o" stroke-width="5" fill="#d9dce2" d="M529 1076H551V1096L547 1132H533L529 1096Z"/>` +
+      both(lines("M466 1026Q456 1090 468 1146", 9, c.trim)) +
+      `<path class="o" fill="${c.main}" d="M424 1306H656L716 1392V1460H364V1392Z"/><path class="n" stroke="${fold}" stroke-width="5" stroke-dasharray="14 10" d="M432 1322H648"/>`,
+    varsity: (c, dark) => `<path class="o" fill="${c.inner}" d="M456 850L540 1040L624 850Z"/>` + neck + ring(c.inner) +
+      both(`<path class="o" fill="${dark}" d="M462 838Q424 838 414 872Q440 980 540 1066V1010Q478 930 462 838Z"/><path class="n" stroke="${c.trim}" stroke-width="9" d="M438 858Q462 956 536 1034"/>
+        <path class="n" stroke="#2a1720" stroke-width="20" d="M402 1290L438 1210"/><path class="n" stroke="${c.trim}" stroke-width="9" d="M402 1290L438 1210"/>`) +
+      `<path class="l" d="M540 1066V1440"/>` + buttons([1110, 1200, 1290, 1380], c.trim),
+    jacket: (c, dark, fold) => `<path class="o" fill="${c.inner}" d="M440 860H640L664 1460H416Z"/>` + neck + ring(shade(c.inner, .9)) +
+      both(`<path class="o" fill="${c.main}" d="M452 846L420 880Q290 912 268 1010L244 1460H436Q456 1200 484 1010Z"/><path class="n" stroke="${c.trim}" stroke-width="5" stroke-dasharray="14 10" d="M418 1440Q436 1200 460 1040"/>
+        <path class="o" stroke-width="5" fill="${c.main}" d="M370 1130H436L432 1212L402 1230L370 1212Z"/><path class="o" stroke-width="5" fill="${dark}" d="M366 1118H440V1148L403 1164L366 1148Z"/>
+        <path class="o" fill="${dark}" d="M462 836Q424 836 408 866L384 980L444 966L492 1046Q468 940 462 836Z"/>`),
+    blazer: (c, dark) => `<path class="o" fill="${c.inner}" d="M452 850L540 1230L628 850Z"/>` + neck +
+      `<path class="o" fill="${c.trim}" d="M526 980H554L576 1130L540 1190L504 1130Z"/><path class="o" fill="${c.trim}" d="M510 930H570L556 986H524Z"/><path class="n" stroke="${c.inner}" stroke-width="8" d="M516 1070L562 1040M512 1120L570 1082"/>` +
+      both(`<path class="o" fill="${c.inner}" d="M470 836L444 868L486 976L540 926Q490 896 470 836Z"/>
+        <path class="o" fill="${dark}" d="M446 856L418 878L378 1010L424 1034L398 1066L540 1232Q474 1040 446 856Z"/>`) +
+      `<path class="l" d="M540 1232V1440"/><path class="l" d="M636 1150L704 1138"/>` + buttons([1276, 1376], "#e6c26a"),
+    gakuran: (c, dark) => neck + highCollar(c.inner) + `<path class="o" fill="${dark}" d="M464 822Q540 874 616 822L632 906Q540 974 448 906Z"/><path class="l" d="M540 860V1440"/><path class="l" d="M634 1130L702 1118"/>` + buttons([1000, 1100, 1200, 1300, 1400], c.trim),
+    turtleneck: (c, dark, fold) => neck + highCollar(c.main) + `<path class="n" stroke="${fold}" stroke-width="5" d="M490 834L482 904M515 846L511 918M540 850V922M565 846L569 918M590 834L598 904"/>
+      <path fill="none" stroke="${c.trim}" stroke-width="22" d="M262 1190H818M257 1270H822"/><path fill="none" stroke="${c.trim}" stroke-width="8" d="M260 1230H820"/>`,
+    // The side on the right of the screen lies on top. The other way round is only for funerals.
+    yukata: (c, dark) => `<path fill="#f6bd98" d="M470 850L545 1010L610 850Z"/>` + neck +
+      lines("M458 858L590 1070", 40, c.inner) + lines("M438 868L590 1120", 40, dark) + `<path class="o" fill="url(#cloth)" d="M640 880L700 1010L716 1310H380Z"/>` +
+      lines("M620 858L372 1310", 40, c.inner) + lines("M642 868L398 1320", 40, dark) +
+      `<path class="o" fill="${c.trim}" d="M256 1290Q540 1320 824 1290L836 1460H244Z"/><path class="n" stroke="${shade(c.trim, .75)}" stroke-width="7" d="M262 1330Q540 1360 822 1330M258 1410Q540 1440 826 1410"/>`,
+  };
+  function wear(n) {
+    const c = worn = outfits[n % outfits.length], dark = shade(c.main, .82), fold = shade(c.main, .66);
+    put("body", (c.pattern ? `<pattern id="cloth" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="${c.main}"/>${c.pattern}</pattern>` : "") +
+      (c.cut == "hoodie" ? `<path class="o" fill="${dark}" d="M352 862Q372 748 540 752Q708 748 728 862Q700 940 540 948Q380 940 352 862Z"/>` : "") +
+      `<path class="o" fill="${c.pattern ? "url(#cloth)" : c.main}" d="M268 1010Q290 912 420 880L660 880Q790 912 812 1010L836 1440L244 1440Z"/>
+      <path fill="#2a1720" opacity=".16" d="M690 890Q790 920 809 1010L832 1440L742 1440Q770 1160 690 890Z"/>` + cuts[c.cut](c, dark, fold) +
+      (c.cut == "yukata" ? "" : `<path class="n" stroke="${fold}" stroke-width="7" d="M300 1180Q330 1210 322 1270M784 1170Q750 1210 760 1270"/>`));
+  }
   const hands = { // drawn pointing up, wrist at 0,0; thumb towards +x
     open: lines("M-30-62L-46-124M-10-70L-15-146M12-70L16-142M32-60L46-118", 23, skin) + lines("M34-24L70-62", 24, skin) +
       `<path class="o" fill="${skin}" d="M-34 8Q-54-40-42-76Q0-96 44-72Q52-30 32 8Z"/><path fill="${skin}" d="M-38-66Q0-104 40-66L30-20L58-46L34 0H-30Z"/><path class="n" stroke="#d98f72" stroke-width="5" d="M28-22Q8-34 6-8"/>`,
@@ -101,9 +165,12 @@
   };
   function arm(side, a, hand) {
     const [ex, ey, wx, wy, turn] = a, sx = 540 + side * 226, d = `M${sx} 1000Q${ex} ${ey} ${wx} ${wy}`, k = Math.atan2(wx - ex, ey - wy) * 57.3;
-    return `<g transform="translate(${wx} ${wy}) rotate(${turn}) scale(${-side} 1)">${hands[hand]}</g>` + lines(d, 112, "#ffc93a") + `<path class="n" stroke="#ffc93a" stroke-width="104" d="M${sx - side * 34} 1016L${sx - side * 6} 1004"/>` +
-      `<path class="n" stroke="#c47d0c" stroke-width="7" d="M${(sx + ex) / 2 - 26} ${(1000 + ey) / 2 + 26}q24 22 50 8"/>` +
-      `<g transform="translate(${wx} ${wy}) rotate(${k})"><rect class="o" x="-56" y="-26" width="112" height="46" rx="20" fill="#eda51c"/></g>`;
+    const color = worn.sleeve || worn.main, cloth = worn.pattern ? "url(#cloth)" : color, wide = worn.cut == "yukata" ? 134 : 112, half = wide / 2;
+    return `<g transform="translate(${wx} ${wy}) rotate(${turn}) scale(${-side} 1)">${hands[hand]}</g>` + lines(d, wide, cloth) +
+      (worn.sleeve ? "" : `<path class="n" stroke="${cloth}" stroke-width="${wide - 8}" d="M${sx - side * 34} 1016L${sx - side * 6} 1004"/>`) +
+      `<path class="n" stroke="${shade(color, .66)}" stroke-width="7" d="M${(sx + ex) / 2 - 26} ${(1000 + ey) / 2 + 26}q24 22 50 8"/>` +
+      `<g transform="translate(${wx} ${wy}) rotate(${k})"><rect class="o" x="${-half}" y="-26" width="${wide}" height="46" rx="20" fill="${shade(worn.main, .82)}"/>` +
+      (worn.sleeve ? `<path class="n" stroke="${worn.trim}" stroke-width="8" d="M${8 - half} -3H${half - 8}"/>` : "") + `</g>`;
   }
   function draw(p) {
     put("eyes", eye(-1, p) + eye(1, p));
@@ -128,11 +195,12 @@
     if (name != "laugh" && name != "surprised" && t % 2.7 > 2.56) { p.up = 26; p.low = 30 } // blink
     draw(p);
   }
-  window.teacher = { draw, at, poses };
+  window.teacher = { draw, at, wear, poses, outfits };
+  wear(0);
   draw(poses.idle);
   if (document.documentElement.localName == "svg" && !location.hash) { // opened alone
     const keys = [[0, "idle"], [1.2, "talk"], [4, "surprised"], [5.6, "point"], [8, "laugh"]];
-    (function loop(ms) { const t = ms / 1000 % 10; at(keys, t, t > 1.2 && t < 7.6 ? Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1)) : 0); requestAnimationFrame(loop) })(0);
+    (function loop(ms) { const t = ms / 1000 % 10, n = Math.floor(ms / 2000) % outfits.length; if (worn != outfits[n]) wear(n); at(keys, t, t > 1.2 && t < 7.6 ? Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1)) : 0); requestAnimationFrame(loop) })(0);
   }
 })();
 ]]></script>

@@ -4,7 +4,7 @@ usage: speak.py jobs.json
   jobs.json  [{"out": "voice.wav", "parts": [{"text": "強い", "kana": "つよい"}, {"text": "means strong."}]}]
              a part with "kana" is Japanese
 Writes each WAV (24 kHz mono) and, next to it, voice.wav.json:
-  {"parts": [...], "starts": [seconds each part begins], "length": seconds}
+  {"parts": [...], "starts": [seconds each part begins], "words": [[{"text": "means", "at": 1.2}, ...] for each part], "length": seconds}
 """
 import json
 import os
@@ -64,8 +64,28 @@ def phonemes(table, known, text):
 
 
 def trim(audio):
+    """The sound without the silence around it, and how many samples were cut from its start."""
     loud = np.flatnonzero(np.abs(audio) > 0.003)
-    return audio[max(0, loud[0] - 1200): loud[-1] + 1800] if len(loud) else audio
+    if not len(loud):
+        return audio, 0
+    first = max(0, loud[0] - 1200)
+    return audio[first: loud[-1] + 1800], first
+
+
+def word_times(results):
+    """English words with the second each one begins. Punctuation stays with its word."""
+    words, offset, joined = [], 0, False
+    for r in results:
+        for t in r.tokens:
+            if joined:
+                words[-1]["text"] += t.text
+            else:
+                at = t.start_ts if t.start_ts is not None else 0
+                words.append({"text": t.text, "at": max(offset + at, words[-1]["at"] if words else 0)})
+            joined = not t.whitespace
+        joined = False
+        offset += len(r.audio) / RATE
+    return words
 
 
 def main(jobs_path):
@@ -76,22 +96,25 @@ def main(jobs_path):
     japanese = sound_table()
     japanese_voice = sum(english.load_voice(v) * share for v, share in JAPANESE.items())
     for job in jobs:
-        audio, starts, length = [], [], 0
+        audio, starts, words, length = [], [], [], 0
         for p in job["parts"]:
             if "kana" in p:
                 spoken = [KPipeline.infer(model, phonemes(japanese, model.vocab, readable(p)), japanese_voice, JAPANESE_SPEED)]
+                said = [{"text": p["text"], "at": 0}]
             else:
-                spoken = english(p["text"], voice=ENGLISH, speed=ENGLISH_SPEED)
-            sound = trim(np.concatenate([r.audio.numpy() for r in spoken]))
+                spoken = list(english(p["text"], voice=ENGLISH, speed=ENGLISH_SPEED))
+                said = word_times(spoken)
+            sound, early = trim(np.concatenate([r.audio.numpy() for r in spoken]))
             sound = sound * (0.12 / max(1e-4, np.sqrt(np.mean(sound**2))))  # both voices equally loud
             starts.append(length / RATE)
+            words.append([{"text": w["text"], "at": (length + max(0, w["at"] * RATE - early)) / RATE} for w in said])
             pause = np.zeros(int(RATE * p.get("pause", 0.12)), np.float32)
             audio += [sound, pause]
             length += len(sound) + len(pause)
         soundfile.write(job["out"] + ".tmp", np.clip(np.concatenate(audio), -1, 1), RATE, format="WAV", subtype="PCM_16")
         os.replace(job["out"] + ".tmp", job["out"])
         with open(job["out"] + ".json.tmp", "w", encoding="utf-8") as f:
-            json.dump({"parts": job["parts"], "starts": starts, "length": length / RATE}, f, ensure_ascii=False)
+            json.dump({"parts": job["parts"], "starts": starts, "words": words, "length": length / RATE}, f, ensure_ascii=False)
         os.replace(job["out"] + ".json.tmp", job["out"] + ".json")
 
 

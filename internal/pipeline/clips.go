@@ -66,6 +66,8 @@ type Note struct {
 	ExampleEnglish string `json:"exampleEnglish,omitempty"`
 	ExampleSource  string `json:"exampleSource,omitempty"`
 	Explain        string `json:"explain,omitempty"` // how the example differs from the word, see Row.Explain
+	Icon           string `json:"icon,omitempty"`    // emoji on the board
+	ExampleIcon    string `json:"exampleIcon,omitempty"`
 }
 
 const (
@@ -224,6 +226,7 @@ func Run(ctx context.Context, name string, want int, only string, force bool) er
 			fmt.Printf("%s %s rejected: %v\n", c.LineID, c.Head, err)
 			continue
 		}
+		j.outfit = i + 1 // the number of the clip, so neighbours never look the same
 		jobs = append(jobs, j)
 	}
 	if only != "" {
@@ -380,6 +383,7 @@ type job struct {
 	clip   render.Clip
 	folder string
 	work   string // where the ASS file and the log go
+	outfit int    // what the teacher wears
 }
 
 // prepare writes the lesson and checks it. It returns an error when the clip must be rejected.
@@ -433,17 +437,19 @@ func (c choice) prepare(t Tools, dir, folder string) (job, error) {
 	clip := render.Clip{Video: c.ep.video, Audio: c.ep.audio, Start: start, End: end, LineStart: l.Start - 0.05, LineEnd: min(l.End+0.15, end),
 		Line: pieces(words), Surface: les.Word, Hook: les.Hook, English: les.English, Question: les.Question,
 		Head: les.Head, Teacher: les.Teacher}
-	for _, row := range les.rows() {
+	for i, row := range les.rows() {
 		r, err := spacedRomaji(row.Kana)
 		if err != nil {
 			return job{}, err
 		}
-		_, explain := splitExplain(row.Explain)
+		if i == 0 {
+			row.English = les.spokenMeaning()
+		}
 		sound := []string{row.shownKana(), "  " + r}
 		if row.Ja == row.shownKana() {
 			sound = render.EnglishPieces(r)
 		}
-		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Sound: sound, English: row.English, Explain: explain})
+		clip.Rows = append(clip.Rows, render.Row{Ja: pieces(t.Splitter.Split(row.Ja)), Sound: sound, English: row.English, Picture: row.Icon})
 	}
 	for _, o := range c.ep.lines {
 		if o.End > end && o.Start < end+15 { // 15 s is longer than any card
@@ -514,8 +520,12 @@ func (j job) render(ctx context.Context, force bool) error {
 		return err
 	}
 	assPath, log, out := filepath.Join(j.work, "clip.ass"), filepath.Join(j.work, "job.log"), filepath.Join(j.folder, "clip.mp4")
+	acts := filepath.Join(j.work, "teacher-jobs.json")
+	var drawn []act // stays empty for a new clip
+	_ = ReadJSON(acts, &drawn)
+	sameOutfit := len(drawn) > 0 && drawn[0].Outfit == j.outfit
 	old, _ := os.ReadFile(assPath)
-	if !force && exists(out) && exists(filepath.Join(j.folder, "cover.jpg")) && string(old) == ass {
+	if !force && exists(out) && exists(filepath.Join(j.folder, "cover.jpg")) && string(old) == ass && sameOutfit {
 		return nil
 	}
 	if err := os.MkdirAll(j.folder, 0o755); err != nil {
@@ -526,7 +536,6 @@ func (j job) render(ctx context.Context, force bool) error {
 	}
 	defer os.RemoveAll(j.clip.CardFrames) // about 100 MB per clip
 	defer os.RemoveAll(j.clip.TeacherFrames)
-	acts := filepath.Join(j.work, "teacher-jobs.json")
 	if err := WriteJSON(acts, j.acts()); err != nil {
 		return err
 	}
